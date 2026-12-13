@@ -9,8 +9,8 @@ import {
   RENTAL_REQUEST_HOURS, TRANSFER_ATTENTION_HOURS, TIP_MAX, DEPOSIT_AMOUNT,
 } from './config.js';
 
-const STORE_KEY = 'booksai-mock-v3';
-const SEED_VERSION = 3;
+const STORE_KEY = 'booksai-mock-v4';
+const SEED_VERSION = 4;
 export const DATA_CHANGE_EVENT = 'booksai:datachange';
 const MARKET_KEY = 'booksai-market';
 const HOUR = 60 * 60 * 1000;
@@ -828,11 +828,11 @@ export async function getDemoState() {
   const sellerId = DEMO_ROLES.seller;
   const buyerId = DEMO_ROLES.buyer;
   const sellerCopies = db.copies.filter((c) => c.seller_id === sellerId && c.status !== 'withdrawn');
-  const checkedIn = sellerCopies.filter((c) => c.code);
+  const checkedIn = sellerCopies.filter((c) => /^M-/.test(c.code || '') || /^M-/.test(c.prev_code || ''));
   const m001 = db.copies.find((c) => c.code === 'M-001' || c.prev_code === 'M-001');
 
   const purchase = db.purchases
-    .filter((p) => p.buyer_id === buyerId && sellerCopies.some((c) => c.id === p.copy_id) && !['expired', 'cancelled'].includes(p.status))
+    .filter((p) => p.buyer_id === buyerId && checkedIn.some((c) => c.id === p.copy_id) && !['expired', 'cancelled'].includes(p.status))
     .sort((a, b) => b.created_at.localeCompare(a.created_at))[0] || null;
 
   const d001 = db.copies.find((c) => c.code === DEMO_RENTAL_CODE);
@@ -851,7 +851,7 @@ export async function getDemoState() {
   const pStatus = purchase?.status || null;
   const savedCourses = db.my_courses.some((m) => m.user_id === buyerId);
   const steps = [
-    checkedIn.length >= 2 && sellerCopies.some((c) => c.donate_if_unsold),
+    checkedIn.length >= 2 && checkedIn.some((c) => c.donate_if_unsold || c.prev_code),
     savedCourses || Boolean(purchase),
     ['transfer_reported', 'paid', 'picked_up'].includes(pStatus),
     ['paid', 'picked_up'].includes(pStatus),
@@ -923,4 +923,11 @@ export async function demoCloseMarket() {
   logStaff('market_close', week.id);
   saveDb();
   return respond({ converted, pickupBack }, 0);
+}
+
+// 시간 빨리 감기 되돌리기: 장터 주간 3일차로 돌아간다. 이미 바뀐 거래·기증 전환은 그대로 둔다.
+export async function demoResetClock() {
+  db.demo = { today: null, closedMarkets: [] };
+  saveDb();
+  return respond({ today: todayIso() }, 0);
 }

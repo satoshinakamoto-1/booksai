@@ -5,6 +5,7 @@ import {
   renderTabBar, esc, stockChip, showError, showToast, openSheet, formatDate, weekdayName,
   textbookName, LOADING_HTML, emptyHtml, goLogin,
 } from '../ui.js';
+import { DEMO_MODE } from '../config.js';
 
 renderTabBar('home');
 
@@ -76,12 +77,14 @@ function openTimetableSheet() {
         <i class="ti ti-photo-up" aria-hidden="true"></i>
         <div><div class="t1">시간표 캡처 고르기</div><div class="t2">PNG, JPG 한 장</div></div>
       </label>
+      ${DEMO_MODE ? '<button type="button" class="btn btn-soft mt8" data-sample><i class="ti ti-calendar-week" aria-hidden="true"></i>예시 시간표로 해 보기</button>' : ''}
+      <div data-preview></div>
       <div data-result></div>`,
     onOpen(body, close) {
       const result = body.querySelector('[data-result]');
-      body.querySelector('[data-file]').addEventListener('change', async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
+      async function run(file) {
+        const url = URL.createObjectURL(file);
+        body.querySelector('[data-preview]').innerHTML = `<img src="${url}" alt="올린 시간표" class="tt-preview">`;
         result.innerHTML = '<div class="empty"><i class="ti ti-loader-2 spin" aria-hidden="true"></i>과목을 찾고 있어요</div>';
         try {
           const { items, isDemo } = await extractCoursesFromTimetable(file);
@@ -90,7 +93,11 @@ function openTimetableSheet() {
           result.innerHTML = '';
           showError(err, '시간표를 읽지 못했어요');
         }
+      }
+      body.querySelector('[data-file]').addEventListener('change', (e) => {
+        if (e.target.files[0]) run(e.target.files[0]);
       });
+      body.querySelector('[data-sample]')?.addEventListener('click', async () => run(await drawSampleTimetable()));
     },
   });
 }
@@ -142,4 +149,43 @@ function renderTimetableResult(container, items, close, isDemo) {
       showError(err, '저장하지 못했어요');
     }
   });
+}
+
+// 발표용 예시 시간표 그림 (DEMO_MODE). 시간표로 찾기에 바로 넣어 볼 수 있다.
+function drawSampleTimetable() {
+  const days = ['월', '화', '수', '목', '금'];
+  const blocks = [
+    [0, 1, 2, '경제학원론', '김도윤', '#EAF0FE', '#3B6FF0'],
+    [2, 1, 2, '경제학원론', '김도윤', '#EAF0FE', '#3B6FF0'],
+    [1, 3, 2, '데이터베이스', '이정훈', '#E6F6EF', '#12A26B'],
+    [3, 3, 2, '데이터베이스', '이정훈', '#E6F6EF', '#12A26B'],
+    [4, 0, 3, '일반심리학', '최유나', '#FDF1E6', '#E8710A'],
+  ];
+  const c = document.createElement('canvas');
+  const left = 60; const top = 60; const cw = 140; const rh = 70;
+  c.width = left + cw * 5 + 20;
+  c.height = top + rh * 7 + 20;
+  const x = c.getContext('2d');
+  x.fillStyle = '#FFFFFF';
+  x.fillRect(0, 0, c.width, c.height);
+  x.strokeStyle = '#E5E8EB';
+  x.fillStyle = '#4E5968';
+  x.font = 'bold 22px Pretendard, sans-serif';
+  days.forEach((d, i) => x.fillText(d, left + cw * i + cw / 2 - 11, 40));
+  for (let r = 0; r < 7; r += 1) {
+    x.fillStyle = '#8B95A1';
+    x.font = '18px Pretendard, sans-serif';
+    x.fillText(String(9 + r), 20, top + rh * r + 26);
+    for (let d = 0; d < 5; d += 1) x.strokeRect(left + cw * d, top + rh * r, cw, rh);
+  }
+  for (const [d, start, len, name, prof, bg, fg] of blocks) {
+    x.fillStyle = bg;
+    x.fillRect(left + cw * d + 4, top + rh * start + 4, cw - 8, rh * len - 8);
+    x.fillStyle = fg;
+    x.font = 'bold 19px Pretendard, sans-serif';
+    x.fillText(name, left + cw * d + 14, top + rh * start + 34);
+    x.font = '16px Pretendard, sans-serif';
+    x.fillText(prof, left + cw * d + 14, top + rh * start + 60);
+  }
+  return new Promise((resolve) => c.toBlob((b) => resolve(new File([b], '예시-시간표.png', { type: 'image/png' })), 'image/png'));
 }

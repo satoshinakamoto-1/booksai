@@ -3,7 +3,7 @@
 
 import { DEMO_MODE } from './config.js';
 import {
-  getDemoState, switchDemoRole, resetMockData, demoExpireHolds, demoJumpToReturnDminus1, demoCloseMarket,
+  getDemoState, switchDemoRole, resetMockData, demoExpireHolds, demoJumpToReturnDminus1, demoCloseMarket, demoResetClock,
   DATA_CHANGE_EVENT,
 } from './api.js';
 import { esc, formatDate, openSheet, confirmSheet, flashToast, showToast, showError } from './ui.js';
@@ -76,7 +76,7 @@ function renderBar() {
         ${ROLES.map((r) => `<button type="button" data-role="${r.key}" class="${state.role === r.key ? 'on' : ''}"
           aria-pressed="${state.role === r.key}" aria-label="${esc(asWho(r.key))}${r.key === 'admin' ? '로' : '으로'} 보기">${esc(nameOf(r.key))}</button>`).join('')}
       </div>
-      <span class="demo-today">${formatDate(state.today)}</span>
+      <span class="demo-today ${state.inSaleWeek ? '' : 'off'}" title="${state.inSaleWeek ? '장터 주간' : '장터 주간 아님'}">${shortDate(state.today)}</span>
       <button type="button" class="demo-btn" data-time aria-label="시간 빨리 감기"><i class="ti ti-player-track-next" aria-hidden="true"></i>시간</button>
       <button type="button" class="demo-btn" data-reset aria-label="시연 초기화"><i class="ti ti-refresh" aria-hidden="true"></i>초기화</button>
     </div>`;
@@ -100,15 +100,21 @@ async function changeRole(role, href = null) {
   }
 }
 
+function shortDate(iso) {
+  const [, m, d] = iso.split('-').map(Number);
+  return `${m}/${d}`;
+}
+
 function openTimeMenu() {
   const items = [
     { key: 'hold', icon: 'ti-hourglass-empty', title: '선점 2시간 경과', desc: '송금했어요를 누르지 않은 구매가 만료되고 판매자 번호가 숨겨져요' },
     { key: 'dminus1', icon: 'ti-calendar-due', title: '반납 D-1', desc: '오늘을 반납 기한 하루 전으로 옮기고 반납 알림을 보낸 것으로 쳐요' },
     { key: 'close', icon: 'ti-building-store', title: '금요일 마감 처리', desc: "안 팔린 책 중 '안 팔리면 기증'은 D 코드로 바뀌고, 나머지는 찾아갈 책이 돼요", disabled: state.marketClosed },
+    { key: 'back', icon: 'ti-rewind-backward-10', title: '장터 주간으로 되돌리기', desc: '날짜를 장터 3일차로 되돌려요. 무료 대여 신청이 다시 열려요. 거래 기록은 그대로예요', disabled: state.inSaleWeek },
   ];
   openSheet({
     title: '시간 빨리 감기',
-    html: `<p class="sub">시연을 위해 시간을 앞으로 옮겨요. 시연 초기화로 되돌릴 수 있어요</p>
+    html: `<div class="meta ${state.inSaleWeek ? '' : 'orange'}">지금 시연 날짜 ${formatDate(state.today)} · ${state.inSaleWeek ? '장터 주간이에요' : '장터 주간이 아니라서 무료 대여 신청이 막혀 있어요'}</div>
       <div class="mt16">${items.map((it) => `
         <button type="button" class="card demo-time-item" data-key="${it.key}" ${it.disabled ? 'disabled' : ''}>
           <div class="flex"><i class="ti ${it.icon}" aria-hidden="true"></i>
@@ -141,6 +147,10 @@ async function runTime(key) {
   if (key === 'dminus1') {
     const { today, reminded } = await demoJumpToReturnDminus1();
     flashToast(`오늘을 ${formatDate(today)}로 옮겼어요. 반납 D-1 알림 ${reminded}건을 보냈어요`);
+  }
+  if (key === 'back') {
+    const { today } = await demoResetClock();
+    flashToast(`오늘을 ${formatDate(today)}로 되돌렸어요. 장터 주간이에요`);
   }
   if (key === 'close') {
     const { converted, pickupBack } = await demoCloseMarket();
@@ -227,7 +237,7 @@ function renderGuide() {
                 }).join('')}</div>` : ''}
                 <div class="demo-step-text"><b>${roleLabel(st.who)}</b> · ${esc(st.text)}</div>
                 ${st.chain && state.rentalStage === 'request' && !state.inSaleWeek
-                  ? '<div class="demo-step-warn">장터 주간이 아니면 대여 신청이 막혀요. 시연 초기화 뒤 다시 해 주세요</div>' : ''}
+                  ? "<div class=\"demo-step-warn\">지금은 장터 주간이 아니라 대여 신청이 막혀요. '시간 → 장터 주간으로 되돌리기'를 눌러 주세요</div>" : ''}
                 ${state.role === st.who && isHere(st.href) ? '' : `<button type="button" class="btn btn-sm demo-go" data-go="${i}">${state.role === st.who ? '이 화면으로 가기' : `${asWho(st.who)}${st.who === 'admin' ? '로' : '으로'} 바꿔서 가기`}</button>`}
               ` : ''}
             </div>

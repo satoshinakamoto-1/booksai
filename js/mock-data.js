@@ -6,6 +6,7 @@
 // - 전공(M) 코드 책은 하나도 없다. 다른 학생 책은 교양(G)과 기증(D)만 있다.
 // - 기증 책 D-001(심리학개론)이 대여 시연용이다.
 // - 정하늘 학생은 저장한 과목이 없다 → 시간표로 찾기를 보여 줄 수 있다.
+// - 김서연 학생의 교양 책 G-004를 박지우 학생이 사는 중이다 → 처음부터 '입금 확인' 화면을 보여 줄 수 있다.
 
 import { SCHOOL_EMAIL_DOMAIN } from './config.js';
 
@@ -38,7 +39,7 @@ export function createSeed(now = Date.now()) {
   const mail = (id) => `${id}@${SCHOOL_EMAIL_DOMAIN}`;
 
   return {
-    version: 3,
+    version: 4,
     sessionUserId: DEMO_ROLES.admin,
     pendingEmail: null,
     demo: { today: null, closedMarkets: [] },
@@ -104,13 +105,17 @@ export function createSeed(now = Date.now()) {
       copy('k1', 'G-001', '9788900000066', 'sale', 'u3', 'clean', 8000),
       copy('k2', 'G-002', '9788900000097', 'sale', 'u4', 'some_notes', 7000),
       copy('k3', 'G-003', '9788900000097', 'sale', 'u3', 'clean', 9000),
+      // 김서연이 맡긴 교양 책. 박지우가 사는 중이라 김서연 화면에 '입금 확인'이 보인다.
+      copy('k7', 'G-004', '9788900000066', 'sale', 'u2', 'some_notes', 7000, { status: 'on_hold' }),
       // 기증 책 (무료 대여)
       copy('k4', 'D-001', '9788900000035', 'donated', null, 'clean', null),
       copy('k5', 'D-002', '9788900000042', 'donated', null, 'some_notes', null),
       copy('k6', 'D-003', '9788900000059', 'donated', null, 'clean', null),
     ],
 
-    purchases: [],
+    purchases: [
+      { id: 'p1', copy_id: 'k7', buyer_id: 'u4', status: 'transfer_reported', hold_until: new Date(now + 1.5 * HOUR).toISOString(), transfer_reported_at: ago(0.3), paid_confirmed_at: null, picked_up_at: null, created_at: ago(0.5) },
+    ],
     rentals: [],
 
     tips: [

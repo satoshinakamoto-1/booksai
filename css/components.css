@@ -370,9 +370,11 @@ textarea.input { height: auto; min-height: 88px; padding: 14px 16px; resize: ver
 }
 .demo-btn i { font-size: 15px; }
 .demo-btn:active, .demo-btn:hover { background: rgba(255, 255, 255, .12); }
+.demo-today.off { color: #FFB27A; font-weight: 700; }
 @media (max-width: 400px) {
-  .demo-today { display: none; }
-  .demo-roles { margin-right: auto; }
+  .demo-bar-inner { gap: 4px; padding: 0 8px; }
+  .demo-roles button { padding: 5px 6px; }
+  .demo-btn { padding: 6px 5px; }
 }
 
 .demo-time-item:disabled { opacity: .5; }
@@ -431,3 +433,4 @@ textarea.input { height: auto; min-height: 88px; padding: 14px 16px; resize: ver
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--blue-soft); color: var(--blue); font-size: 13px; font-weight: 800;
 }
+.tt-preview { width: 100%; max-height: 220px; object-fit: contain; border: 1px solid var(--line); border-radius: var(--r-md); margin-top: 12px; background: var(--bg); }
