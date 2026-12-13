@@ -214,6 +214,24 @@ export async function saveProfile({ name, studentNo, dept, phone, phoneConsent }
   return respond(profile);
 }
 
+// 시연용: 아직 아무도 안 쓴 학교 메일과 예시 프로필을 하나 만든다.
+const SIGNUP_SAMPLES = [
+  ['이도윤', '경영학과'], ['최민준', '컴퓨터공학부'], ['윤지아', '간호학과'], ['오세린', '상담심리학과'], ['장우진', '체육학과'],
+];
+export async function getDemoSignupSample() {
+  const used = new Set(db.profiles.map((p) => p.email));
+  let n = 1;
+  while (used.has(`new${n}@${SCHOOL_EMAIL_DOMAIN}`)) n += 1;
+  const [name, dept] = SIGNUP_SAMPLES[(n - 1) % SIGNUP_SAMPLES.length];
+  const tail = String(1000 + ((n * 2371) % 9000)).padStart(4, '0');
+  return respond({
+    email: `new${n}@${SCHOOL_EMAIL_DOMAIN}`,
+    name, dept,
+    studentNo: `2027${String(110000 + n).slice(-6)}`,
+    phone: `010-${String(5000 + n).slice(-4)}-${tail}`,
+  }, 0);
+}
+
 export function signOut() {
   db.sessionUserId = null;
   saveDb();
@@ -862,6 +880,7 @@ export async function getDemoState() {
   const nameOf = (id) => findProfile(id)?.name || '';
   return respond({
     role: ROLE_OF[db.sessionUserId] || 'other',
+    currentName: sessionUser()?.name || null,
     roleNames: { buyer: nameOf(DEMO_ROLES.buyer), seller: nameOf(DEMO_ROLES.seller), admin: nameOf(DEMO_ROLES.admin) },
     today: todayIso(),
     inSaleWeek: Boolean(currentSaleWeek()),

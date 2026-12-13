@@ -1,6 +1,6 @@
-import { getCurrentUser, sendMagicLink, openMockMagicLink, saveProfile, signOut } from '../api.js';
+import { getCurrentUser, sendMagicLink, openMockMagicLink, saveProfile, signOut, getDemoSignupSample } from '../api.js';
 import { esc, showError, flashToast, formatPhoneInput } from '../ui.js';
-import { SCHOOL_EMAIL_DOMAIN } from '../config.js';
+import { SCHOOL_EMAIL_DOMAIN, DEMO_MODE } from '../config.js';
 
 const $ = (id) => document.getElementById(id);
 const cta = $('cta');
@@ -11,6 +11,8 @@ const steps = ['email', 'sent', 'profile', 'already'];
 const rawNext = new URLSearchParams(location.search).get('next') || 'index.html';
 const next = /^[a-z]+\.html(\?[^\s]*)?$/i.test(rawNext) ? rawNext : 'index.html';
 
+const signupMode = new URLSearchParams(location.search).get('signup') === '1';
+let demoSample = null;
 let ctaAction = null;
 ctaBtn.addEventListener('click', () => ctaAction?.());
 
@@ -27,15 +29,44 @@ init();
 async function init() {
   $('email').placeholder = `학번@${SCHOOL_EMAIL_DOMAIN}`;
   $('email-help').textContent = `@${SCHOOL_EMAIL_DOMAIN} 학교 메일만 쓸 수 있어요`;
-  $('demo-accounts').innerHTML = `시연 계정: <b>haneul@${esc(SCHOOL_EMAIL_DOMAIN)}</b>(구매자), <b>seoyeon@${esc(SCHOOL_EMAIL_DOMAIN)}</b>(판매자). 다른 주소는 새 프로필을 만들어요.`;
+  $('demo-accounts').innerHTML = `이미 있는 학생: <b>haneul@${esc(SCHOOL_EMAIL_DOMAIN)}</b>(정하늘), <b>seoyeon@${esc(SCHOOL_EMAIL_DOMAIN)}</b>(김서연). 처음 쓰는 주소면 가입 화면이 나와요.`;
+  $('demo-email').hidden = !DEMO_MODE;
+  $('demo-profile').hidden = !DEMO_MODE;
   const user = await getCurrentUser();
-  if (user) {
+  if (user && !(DEMO_MODE && signupMode)) {
     $('already-name').textContent = `${user.name}님`;
     show('already');
     return;
   }
   showEmail();
+  if (DEMO_MODE && signupMode) await fillNewEmail();
 }
+
+// ---------- 시연: 예시 메일과 프로필 채우기 ----------
+
+async function fillNewEmail() {
+  try {
+    demoSample = await getDemoSignupSample();
+    $('email').value = demoSample.email;
+  } catch (err) {
+    showError(err);
+  }
+}
+$('demo-email-new').addEventListener('click', fillNewEmail);
+$('demo-email-haneul').addEventListener('click', () => { $('email').value = `haneul@${SCHOOL_EMAIL_DOMAIN}`; });
+$('demo-email-seoyeon').addEventListener('click', () => { $('email').value = `seoyeon@${SCHOOL_EMAIL_DOMAIN}`; });
+$('demo-profile-fill').addEventListener('click', async () => {
+  try {
+    const sample = demoSample || await getDemoSignupSample();
+    $('name').value = sample.name;
+    $('student-no').value = sample.studentNo;
+    $('dept').value = sample.dept;
+    $('phone').value = sample.phone;
+    $('consent').checked = true;
+  } catch (err) {
+    showError(err);
+  }
+});
 
 $('switch').addEventListener('click', async () => {
   await signOut();

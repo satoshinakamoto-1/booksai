@@ -363,6 +363,8 @@ textarea.input { height: auto; min-height: 88px; padding: 14px 16px; resize: ver
   padding: 5px 8px; border-radius: 6px; white-space: nowrap;
 }
 .demo-roles button.on { background: #fff; color: var(--text); }
+.demo-roles [data-signup] { display: inline-flex; align-items: center; }
+.demo-roles [data-signup] i { font-size: 15px; }
 .demo-today { font-size: 12px; color: rgba(255, 255, 255, .6); margin-left: auto; white-space: nowrap; }
 .demo-btn {
   display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
@@ -434,3 +436,7 @@ textarea.input { height: auto; min-height: 88px; padding: 14px 16px; resize: ver
   background: var(--blue-soft); color: var(--blue); font-size: 13px; font-weight: 800;
 }
 .tt-preview { width: 100%; max-height: 220px; object-fit: contain; border: 1px solid var(--line); border-radius: var(--r-md); margin-top: 12px; background: var(--bg); }
+
+/* 시연용 예시 채우기 */
+.demo-fill { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+.demo-fill .t2 { font-size: 13px; color: var(--sub); margin-right: 2px; }

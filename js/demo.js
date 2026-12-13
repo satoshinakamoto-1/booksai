@@ -3,7 +3,7 @@
 
 import { DEMO_MODE } from './config.js';
 import {
-  getDemoState, switchDemoRole, resetMockData, demoExpireHolds, demoJumpToReturnDminus1, demoCloseMarket, demoResetClock,
+  getDemoState, switchDemoRole, resetMockData, signOut, demoExpireHolds, demoJumpToReturnDminus1, demoCloseMarket, demoResetClock,
   DATA_CHANGE_EVENT,
 } from './api.js';
 import { esc, formatDate, openSheet, confirmSheet, flashToast, showToast, showError } from './ui.js';
@@ -75,12 +75,16 @@ function renderBar() {
       <div class="demo-roles" role="group" aria-label="누구로 볼지 고르기">
         ${ROLES.map((r) => `<button type="button" data-role="${r.key}" class="${state.role === r.key ? 'on' : ''}"
           aria-pressed="${state.role === r.key}" aria-label="${esc(asWho(r.key))}${r.key === 'admin' ? '로' : '으로'} 보기">${esc(nameOf(r.key))}</button>`).join('')}
+        <button type="button" data-signup class="${state.role === 'other' ? 'on' : ''}" aria-pressed="${state.role === 'other'}"
+          aria-label="${state.role === 'other' && state.currentName ? `지금 ${esc(state.currentName)} 학생. ` : ''}새 학생으로 가입해 보기"
+          title="새 학생으로 가입해 보기"><i class="ti ti-user-plus" aria-hidden="true"></i></button>
       </div>
       <span class="demo-today ${state.inSaleWeek ? '' : 'off'}" title="${state.inSaleWeek ? '장터 주간' : '장터 주간 아님'}">${shortDate(state.today)}</span>
       <button type="button" class="demo-btn" data-time aria-label="시간 빨리 감기"><i class="ti ti-player-track-next" aria-hidden="true"></i>시간</button>
       <button type="button" class="demo-btn" data-reset aria-label="시연 초기화"><i class="ti ti-refresh" aria-hidden="true"></i>초기화</button>
     </div>`;
   bar.querySelectorAll('[data-role]').forEach((b) => b.addEventListener('click', () => changeRole(b.dataset.role)));
+  bar.querySelector('[data-signup]').addEventListener('click', startSignup);
   bar.querySelector('[data-time]').addEventListener('click', openTimeMenu);
   bar.querySelector('[data-reset]').addEventListener('click', resetDemo);
 }
@@ -95,6 +99,17 @@ async function changeRole(role, href = null) {
       location.href = `${BASE}my.html?tab=${role === 'buyer' ? 'buy' : 'sell'}`;
     }
     else location.reload();
+  } catch (err) {
+    showError(err);
+  }
+}
+
+// 로그아웃하고 가입 화면으로 간다. 로그인 화면이 예시 메일과 프로필을 채워 준다.
+async function startSignup() {
+  try {
+    await signOut();
+    flashToast('로그아웃했어요. 새 학생으로 가입해 보세요');
+    location.href = `${BASE}login.html?signup=1`;
   } catch (err) {
     showError(err);
   }
