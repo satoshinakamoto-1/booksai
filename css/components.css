@@ -382,49 +382,6 @@ textarea.input { height: auto; min-height: 88px; padding: 14px 16px; resize: ver
 .demo-time-item:disabled { opacity: .5; }
 .demo-time-item .flex > i { font-size: 24px; color: var(--blue); }
 
-.demo-guide {
-  position: fixed; right: 12px; bottom: 96px; z-index: 40;
-  width: min(340px, calc(100vw - 24px)); display: flex; flex-direction: column; align-items: flex-end;
-}
-.demo-guide-toggle {
-  display: inline-flex; align-items: center; gap: 6px;
-  background: var(--text); color: #fff; font-size: 13px; font-weight: 700;
-  padding: 9px 12px; border-radius: 999px;
-}
-.demo-guide-toggle b { color: #FFB27A; }
-.demo-guide-toggle i { font-size: 16px; }
-.demo-guide.open .demo-guide-toggle { border-radius: var(--r-md) var(--r-md) 0 0; width: 100%; justify-content: flex-start; }
-.demo-guide.open .demo-guide-toggle .ti-chevron-down { margin-left: auto; }
-.demo-guide-body {
-  width: 100%; max-height: min(56vh, 460px); overflow: auto; background: var(--bg);
-  border: 1px solid var(--line-strong); border-top: none; border-radius: 0 0 var(--r-md) var(--r-md);
-  padding: 12px 14px 14px;
-}
-.demo-steps { list-style: none; display: flex; flex-direction: column; gap: 2px; }
-.demo-steps li { display: flex; gap: 10px; padding: 8px; border-radius: 12px; }
-.demo-steps li.now { background: var(--blue-soft); }
-.demo-num {
-  flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: var(--bg-sub); color: var(--text-3); font-size: 12px; font-weight: 800;
-}
-.demo-steps li.now .demo-num { background: var(--blue); color: #fff; }
-.demo-steps li.done .demo-num { background: var(--green-soft); color: var(--green); }
-.demo-step-main { min-width: 0; flex: 1; }
-.demo-step-title { font-size: 13px; font-weight: 700; color: var(--text-2); line-height: 22px; }
-.demo-steps li.now .demo-step-title { color: var(--text); }
-.demo-steps li.done .demo-step-title { color: var(--text-3); text-decoration: line-through; }
-.demo-step-text { font-size: 12px; color: var(--text-2); line-height: 1.55; margin-top: 4px; }
-.demo-step-text b { color: var(--blue); }
-.demo-step-warn { font-size: 12px; color: var(--orange); font-weight: 600; margin-top: 4px; }
-.demo-go { margin-top: 8px; height: 34px; font-size: 13px; }
-.demo-chain { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-.demo-chain span { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: var(--bg); color: var(--text-3); }
-.demo-chain span.done { color: var(--green); }
-.demo-chain span.now { background: var(--blue); color: #fff; }
-.demo-done { font-size: 13px; font-weight: 700; color: var(--green); margin-top: 8px; }
-.demo-done i { vertical-align: -2px; margin-right: 4px; }
-.demo-note { font-size: 12px; color: var(--text-3); line-height: 1.5; margin-top: 10px; padding: 0 4px; }
 .has-demo .toast-wrap { top: 56px; }
 
 /* 책 팔기 안내 단계 */
