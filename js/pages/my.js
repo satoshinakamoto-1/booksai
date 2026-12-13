@@ -3,11 +3,11 @@ import {
   confirmPayment, withdrawCopy, cancelRental, addTip, signOut, resetMockData,
 } from '../api.js';
 import {
-  renderTabBar, esc, formatWon, formatDate, formatRemaining, maskName, chip, textbookName,
+  renderTabBar, esc, formatWon, formatDate, formatAgo, formatRemaining, maskName, chip, textbookName,
   CONDITION_LABEL, PURCHASE_STATUS_LABEL, RENTAL_STATUS_LABEL, DEPOSIT_LABEL,
   showError, showToast, openSheet, openBigView, confirmSheet, daysUntil, LOADING_HTML, emptyHtml,
 } from '../ui.js';
-import { DEPOSIT_ACCOUNT_TEXT, DEPOSIT_AMOUNT, RENTAL_REQUEST_HOURS, MAX_RENTALS, TIP_MAX } from '../config.js';
+import { DEMO_MODE, DEPOSIT_ACCOUNT_TEXT, DEPOSIT_AMOUNT, RENTAL_REQUEST_HOURS, MAX_RENTALS, TIP_MAX } from '../config.js';
 
 renderTabBar('my');
 
@@ -48,6 +48,9 @@ async function init() {
   });
   load();
 }
+
+// 데모 모드에서는 위쪽 데모 바의 "초기화"를 쓴다.
+if (DEMO_MODE) document.getElementById('reset').hidden = true;
 
 document.getElementById('logout').addEventListener('click', async () => {
   await signOut();
@@ -139,7 +142,7 @@ function buyCard(p) {
       ? '송금했다고 알렸어요. 판매자가 확인하면 수령 가능으로 바뀌어요'
       : '계좌번호는 판매자에게 문자로 물어보고, 송금한 뒤 아래 버튼을 눌러 주세요'}</span></div>
     ${reported
-      ? `<div class="t2">${formatDate(p.transfer_reported_at.slice(0, 10))}에 송금했다고 알렸어요</div>`
+      ? `<div class="t2">송금 알림 · ${formatAgo(p.transfer_reported_at)}</div>`
       : `<div class="timer" data-until="${esc(p.hold_until)}"><i class="ti ti-clock"></i>선점 <span></span> 남음</div>
          <div class="btn-row">
            <button type="button" class="btn btn-sm btn-secondary" data-cancel-purchase="${esc(p.id)}">구매 취소</button>
@@ -152,6 +155,7 @@ function buyCard(p) {
 
 function sellGroup(item) {
   const { copy, purchase } = item;
+  if (copy.kind === 'donated') return 'donated';
   if (copy.status === 'registered') return 'registered';
   if (item.needsPickupBack) return 'pickupBack';
   if (copy.status === 'on_shelf') return 'onShelf';
@@ -170,6 +174,7 @@ const SELL_GROUPS = [
   ['waitingPickup', '구매자 수령 대기'],
   ['pickupBack', '찾아갈 책'],
   ['sold', '판매 완료'],
+  ['donated', '기증으로 바뀐 책'],
   ['other', '기타'],
 ];
 
@@ -191,7 +196,9 @@ function renderSell(list) {
 
 function sellRow(item, group) {
   const { copy, textbook, purchase } = item;
-  const sub = `${formatWon(copy.price)} · ${CONDITION_LABEL[copy.condition]}${copy.donate_if_unsold ? ' · 안 팔리면 기증' : ''}`;
+  const sub = copy.kind === 'donated'
+    ? `${copy.prev_code ? `이전 코드 ${copy.prev_code} · ` : ''}무료 대여 책이 됐어요. 고마워요`
+    : `${formatWon(copy.price)} · ${CONDITION_LABEL[copy.condition]}${copy.donate_if_unsold ? ' · 안 팔리면 기증' : ''}`;
   if (group === 'inProgress') {
     const reported = purchase.status === 'transfer_reported';
     return `<div class="big">
@@ -207,6 +214,7 @@ function sellRow(item, group) {
     waitingPickup: chip('입금 확인됨', 'green'),
     pickupBack: chip('찾아갈 책', 'orange'),
     sold: chip('판매 완료', 'green'),
+    donated: chip('기증 전환', 'green'),
     other: chip('정리됨', 'gray'),
   };
   const canWithdraw = group === 'registered' || group === 'onShelf';

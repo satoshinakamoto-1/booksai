@@ -1,39 +1,53 @@
 // 데이터 통신은 모두 이 파일에서 한다.
-// 1단계: Supabase 대신 가짜 데이터(mock-data.js)를 sessionStorage에 두고 쓴다.
+// 지금은 Supabase 대신 가짜 데이터(mock-data.js)를 localStorage에 두고 쓴다.
+// 새로고침하거나 페이지를 옮겨도 상태가 남는다. "시연 초기화"로 처음 상태로 돌린다.
 // 2단계부터 함수 이름과 돌려주는 모양은 그대로 두고 안쪽만 Supabase 호출로 바꾼다.
 
-import { createSeed, MOCK_TODAY } from './mock-data.js';
+import { createSeed, MOCK_TODAY, DEMO_ROLES, DEMO_SALE_ISBNS, DEMO_RENTAL_CODE, DEMO_TIMETABLE } from './mock-data.js';
 import {
   SCHOOL_EMAIL_DOMAIN, LOCATION_NAME, HOLD_HOURS, MAX_HOLDS, MAX_RENTALS,
   RENTAL_REQUEST_HOURS, TRANSFER_ATTENTION_HOURS, TIP_MAX,
 } from './config.js';
 
-const STORE_KEY = 'booksai-mock-v1';
+const STORE_KEY = 'booksai-mock-v2';
+const SEED_VERSION = 2;
+export const DATA_CHANGE_EVENT = 'booksai:datachange';
 const MARKET_KEY = 'booksai-market';
 const HOUR = 60 * 60 * 1000;
 const ADMIN_ID = 'a1';
 
 // ?market=off 로 "장터 주간 밖" 화면을 볼 수 있다. ?market=on 으로 되돌린다.
 const marketParam = new URLSearchParams(location.search).get('market');
-if (marketParam === 'on' || marketParam === 'off') sessionStorage.setItem(MARKET_KEY, marketParam);
+if (marketParam === 'on' || marketParam === 'off') localStorage.setItem(MARKET_KEY, marketParam);
 
 let db = loadDb();
 
 function loadDb() {
   try {
-    const raw = sessionStorage.getItem(STORE_KEY);
-    if (raw) return JSON.parse(raw);
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const data = JSON.parse(raw);
+      if (data.version === SEED_VERSION) return data;
+    }
   } catch (err) {
     console.error('가짜 데이터를 읽지 못했어요', err);
   }
   const seed = createSeed(Date.now());
-  sessionStorage.setItem(STORE_KEY, JSON.stringify(seed));
+  localStorage.setItem(STORE_KEY, JSON.stringify(seed));
   return seed;
 }
 
 function saveDb() {
-  sessionStorage.setItem(STORE_KEY, JSON.stringify(db));
+  localStorage.setItem(STORE_KEY, JSON.stringify(db));
+  window.dispatchEvent(new Event(DATA_CHANGE_EVENT));
 }
+
+// 다른 탭에서 바꾼 내용도 따라간다.
+window.addEventListener('storage', (e) => {
+  if (e.key !== STORE_KEY) return;
+  db = loadDb();
+  window.dispatchEvent(new Event(DATA_CHANGE_EVENT));
+});
 
 // 네트워크처럼 조금 늦게, 복사본을 돌려준다.
 function respond(value, ms = 120) {
@@ -58,16 +72,18 @@ function logStaff(action, targetId) {
 // ---------- 시간과 장터 ----------
 
 function marketMode() {
-  return sessionStorage.getItem(MARKET_KEY) === 'off' ? 'off' : 'on';
+  return localStorage.getItem(MARKET_KEY) === 'off' ? 'off' : 'on';
 }
 
 function todayIso() {
-  return MOCK_TODAY[marketMode()];
+  return db.demo?.today || MOCK_TODAY[marketMode()];
 }
 
+// 마감 처리한 장터 주간은 끝난 것으로 본다.
 function currentSaleWeek() {
   const today = todayIso();
-  return db.markets.find((m) => m.kind === 'sale_week' && m.starts_on <= today && today <= m.ends_on) || null;
+  const closed = db.demo?.closedMarkets || [];
+  return db.markets.find((m) => m.kind === 'sale_week' && m.starts_on <= today && today <= m.ends_on && !closed.includes(m.id)) || null;
 }
 
 function currentSemester() {
@@ -129,8 +145,10 @@ function dueDateForSemester() {
 }
 
 export function resetMockData() {
-  sessionStorage.removeItem(STORE_KEY);
+  localStorage.removeItem(STORE_KEY);
+  localStorage.removeItem(MARKET_KEY);
   db = loadDb();
+  window.dispatchEvent(new Event(DATA_CHANGE_EVENT));
   return respond(true, 0);
 }
 
@@ -279,14 +297,8 @@ export async function getTextbookDetail(isbn) {
 export async function extractCoursesFromTimetable(file) {
   if (!file) throw userError('시간표 사진을 골라 주세요');
   if (!file.type.startsWith('image/')) throw userError('이미지 파일만 올릴 수 있어요');
-  // 가짜 결과: AI가 시간표에서 과목 4개를 찾았다고 가정한다.
-  const found = [
-    { name: '경제학원론', professor: '김도윤', section: '01' },
-    { name: '데이터베이스', professor: '이정훈', section: '02' },
-    { name: '자료구조', professor: '이정훈', section: '01' },
-    { name: '채플', professor: '', section: '' },
-  ];
-  const items = found.map((f) => {
+  // 데모 결과: 어떤 이미지를 올려도 미리 정해 둔 과목 3개가 나온다.
+  const items = DEMO_TIMETABLE.map((f) => {
     const course = db.courses.find((c) => c.name === f.name);
     return {
       extracted: f,
@@ -294,7 +306,7 @@ export async function extractCoursesFromTimetable(file) {
       textbooks: course ? textbooksOfCourse(course.id).map((tb) => ({ textbook: tb, stock: stockOf(tb.isbn) })) : [],
     };
   });
-  return respond(items, 1400);
+  return respond({ isDemo: true, items }, 1400);
 }
 
 export async function saveMyCourses(courseIds) {
@@ -758,4 +770,118 @@ export async function markRelabeled(copyId) {
   logStaff('relabel_done', c.id);
   saveDb();
   return respond(c);
+}
+
+// ---------- 발표 시연 (DEMO_MODE) ----------
+
+const ROLE_OF = Object.fromEntries(Object.entries(DEMO_ROLES).map(([role, id]) => [id, role]));
+
+export async function switchDemoRole(role) {
+  if (!DEMO_ROLES[role]) throw userError('알 수 없는 역할이에요');
+  db.sessionUserId = DEMO_ROLES[role];
+  db.pendingEmail = null;
+  saveDb();
+  return respond(role, 0);
+}
+
+// 시연 안내 패널이 쓰는 진행 상태
+export async function getDemoState() {
+  sweepExpired();
+  const sellerId = DEMO_ROLES.seller;
+  const buyerId = DEMO_ROLES.buyer;
+  const sellerCopies = db.copies.filter((c) => c.seller_id === sellerId && c.status !== 'withdrawn');
+  const checkedIn = sellerCopies.filter((c) => c.code);
+  const m001 = db.copies.find((c) => c.code === 'M-001' || c.prev_code === 'M-001');
+
+  const purchase = db.purchases
+    .filter((p) => p.buyer_id === buyerId && sellerCopies.some((c) => c.id === p.copy_id) && !['expired', 'cancelled'].includes(p.status))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))[0] || null;
+
+  const d001 = db.copies.find((c) => c.code === DEMO_RENTAL_CODE);
+  const rental = d001 ? db.rentals
+    .filter((r) => r.user_id === buyerId && r.copy_id === d001.id && r.status !== 'expired')
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))[0] || null : null;
+  const tipLeft = Boolean(rental && db.tips.some((t) => t.user_id === buyerId && t.copy_id === d001.id && t.created_at >= rental.created_at));
+
+  let rentalStage = 'request';
+  if (rental) {
+    rentalStage = {
+      requested: 'deposit', ready: 'pickup', active: 'return',
+    }[rental.status] || (rental.status === 'returned' ? (rental.deposit_status === 'paid' ? 'refund' : tipLeft ? 'done' : 'tip') : 'request');
+  }
+
+  const pStatus = purchase?.status || null;
+  const steps = [
+    sellerCopies.length >= 2 && sellerCopies.some((c) => c.donate_if_unsold),
+    checkedIn.length >= 2,
+    ['transfer_reported', 'paid', 'picked_up'].includes(pStatus),
+    ['paid', 'picked_up'].includes(pStatus),
+    pStatus === 'picked_up',
+    rentalStage === 'done',
+  ];
+  const current = steps.indexOf(false);
+  const nameOf = (id) => findProfile(id)?.name || '';
+  return respond({
+    role: ROLE_OF[db.sessionUserId] || 'other',
+    roleNames: { buyer: nameOf(DEMO_ROLES.buyer), seller: nameOf(DEMO_ROLES.seller), admin: nameOf(DEMO_ROLES.admin) },
+    today: todayIso(),
+    inSaleWeek: Boolean(currentSaleWeek()),
+    marketClosed: (db.demo?.closedMarkets || []).length > 0,
+    steps,
+    current: current === -1 ? steps.length : current,
+    purchaseStatus: pStatus,
+    rentalStage,
+    m001Isbn: m001?.isbn || checkedIn[0]?.isbn || DEMO_SALE_ISBNS[0],
+    d001Isbn: d001?.isbn || null,
+    saleIsbns: DEMO_SALE_ISBNS,
+  }, 0);
+}
+
+// 시간 빨리 감기 ① 선점 2시간 경과: 송금 전인 구매가 만료된다.
+export async function demoExpireHolds() {
+  const holding = db.purchases.filter((p) => p.status === 'holding');
+  holding.forEach((p) => { p.hold_until = new Date(Date.now() - 60 * 1000).toISOString(); });
+  saveDb();
+  sweepExpired();
+  return respond({ expired: holding.length }, 0);
+}
+
+// 시간 빨리 감기 ② 반납 D-1: 오늘을 반납 기한 하루 전으로 옮긴다.
+export async function demoJumpToReturnDminus1() {
+  const due = dueDateForSemester();
+  const d = toDate(due);
+  d.setDate(d.getDate() - 1);
+  db.demo = { ...(db.demo || {}), today: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` };
+  saveDb();
+  const reminded = db.rentals.filter((r) => r.status === 'active' && r.due_on === due).length;
+  return respond({ today: db.demo.today, reminded }, 0);
+}
+
+// 시간 빨리 감기 ③ 금요일 마감 처리: 안 팔린 책을 기증 전환하거나 찾아갈 책으로 바꾼다.
+export async function demoCloseMarket() {
+  const week = db.markets.find((m) => m.kind === 'sale_week' && m.semester === currentSemester());
+  if (!week) throw userError('마감할 장터 주간이 없어요');
+  const closed = db.demo?.closedMarkets || [];
+  if (closed.includes(week.id)) throw userError('이미 마감 처리했어요');
+  const converted = [];
+  let pickupBack = 0;
+  for (const c of db.copies) {
+    if (c.kind !== 'sale' || c.status !== 'on_shelf') continue;
+    if (c.donate_if_unsold) {
+      const prev = c.code;
+      c.prev_code = prev;
+      c.code = nextCode('D');
+      c.kind = 'donated';
+      c.price = null;
+      c.relabel_done = false;
+      converted.push({ prev, code: c.code });
+    } else {
+      pickupBack += 1;
+    }
+  }
+  db.demo = { ...(db.demo || {}), closedMarkets: [...closed, week.id] };
+  if (todayIso() < week.ends_on) db.demo.today = week.ends_on;
+  logStaff('market_close', week.id);
+  saveDb();
+  return respond({ converted, pickupBack }, 0);
 }

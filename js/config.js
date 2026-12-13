@@ -1,5 +1,8 @@
 // 공개해도 되는 값만 둔다. 비밀 키(서비스 키, AI 키)는 절대 넣지 않는다.
 
+// 발표 시연용 도구(위쪽 데모 바, 오른쪽 아래 시연 안내)를 보여 줄지.
+export const DEMO_MODE = true;
+
 // 1단계: 가짜 데이터로 동작한다. 2단계에서 Supabase 값을 채우고 false로 바꾼다.
 export const USE_MOCK = true;
 export const SUPABASE_URL = '';

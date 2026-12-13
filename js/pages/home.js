@@ -84,8 +84,8 @@ function openTimetableSheet() {
         if (!file) return;
         result.innerHTML = '<div class="empty"><i class="ti ti-loader-2 spin" aria-hidden="true"></i>과목을 찾고 있어요</div>';
         try {
-          const items = await extractCoursesFromTimetable(file);
-          renderTimetableResult(result, items, close);
+          const { items, isDemo } = await extractCoursesFromTimetable(file);
+          renderTimetableResult(result, items, close, isDemo);
         } catch (err) {
           result.innerHTML = '';
           showError(err, '시간표를 읽지 못했어요');
@@ -95,10 +95,11 @@ function openTimetableSheet() {
   });
 }
 
-function renderTimetableResult(container, items, close) {
+function renderTimetableResult(container, items, close, isDemo) {
   const matched = items.filter((it) => it.course);
   container.innerHTML = `
-    <h2>찾은 과목 ${items.length}개</h2>
+    ${isDemo ? '<div class="mt16"><span class="chip c-gray">데모 결과</span></div>' : ''}
+    <h2${isDemo ? ' style="margin-top:8px"' : ''}>찾은 과목 ${items.length}개</h2>
     <p class="t2 m0">맞는 과목만 골라 저장해 주세요</p>
     <div class="mt8">
       ${items.map((it, i) => {

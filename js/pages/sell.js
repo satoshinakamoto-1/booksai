@@ -1,4 +1,6 @@
 import { getCurrentUser, getMarketStatus, getTextbookForSale, registerCopy } from '../api.js';
+import { DEMO_MODE } from '../config.js';
+import { DEMO_SALE_ISBNS } from '../mock-data.js';
 import {
   renderTabBar, esc, formatWon, formatDate, weekdayName, coverHtml, textbookName,
   showError, showToast, compressImage, emptyHtml, LOADING_HTML,
@@ -40,6 +42,7 @@ async function init() {
       : `등록해 두고 다음 장터 주간 월~목에 ${market.location}에 맡겨 주세요`;
     form.hidden = false;
     $('cta').hidden = false;
+    if (DEMO_MODE) addDemoHelpers();
   } catch (err) {
     $('gate').innerHTML = '';
     showError(err);
@@ -240,4 +243,59 @@ function renderDone() {
   submitBtn.textContent = '내 거래에서 보기';
   showToast('판매 등록을 마쳤어요', 'success');
   window.scrollTo(0, 0);
+}
+
+// ---------- 발표 시연 도우미 (DEMO_MODE) ----------
+
+function addDemoHelpers() {
+  const isbnHelp = $('isbn-help');
+  const chips = document.createElement('div');
+  chips.className = 'chips mt8';
+  chips.innerHTML = `<span class="t2 m0" style="align-self:center">예시</span>${DEMO_SALE_ISBNS.map((isbn) =>
+    `<button type="button" class="chip c-gray" data-isbn="${isbn}">${isbn}</button>`).join('')}`;
+  isbnHelp.after(chips);
+  chips.querySelectorAll('[data-isbn]').forEach((b) => b.addEventListener('click', () => {
+    isbnInput.value = b.dataset.isbn;
+    isbnInput.dispatchEvent(new Event('input'));
+    findBook();
+  }));
+
+  const demoPhoto = document.createElement('button');
+  demoPhoto.type = 'button';
+  demoPhoto.className = 'btn-text blue';
+  demoPhoto.innerHTML = '<i class="ti ti-wand" aria-hidden="true"></i>데모 사진 쓰기';
+  $('photo-drop').after(demoPhoto);
+  demoPhoto.addEventListener('click', async () => {
+    try {
+      const blob = await drawDemoCover(state.found?.textbook);
+      state.photo = await compressImage(new File([blob], 'demo.png', { type: 'image/png' }));
+      renderPhoto();
+      updateSubmit();
+    } catch (err) {
+      showError(err, '데모 사진을 만들지 못했어요');
+    }
+  });
+  const observer = new MutationObserver(() => { demoPhoto.hidden = Boolean(state.photo); });
+  observer.observe($('photo-preview'), { attributes: true, attributeFilter: ['hidden'] });
+}
+
+function drawDemoCover(tb) {
+  const c = document.createElement('canvas');
+  c.width = 600;
+  c.height = 800;
+  const x = c.getContext('2d');
+  x.fillStyle = '#EAF0FE';
+  x.fillRect(0, 0, 600, 800);
+  x.fillStyle = '#3B6FF0';
+  x.fillRect(0, 0, 600, 220);
+  x.fillStyle = '#FFFFFF';
+  x.font = 'bold 44px Pretendard, sans-serif';
+  x.fillText(tb ? tb.title : '교재', 48, 130);
+  x.fillStyle = '#191F28';
+  x.font = '32px Pretendard, sans-serif';
+  x.fillText(tb ? tb.edition : '', 48, 300);
+  x.fillStyle = '#8B95A1';
+  x.font = '26px Pretendard, sans-serif';
+  x.fillText('데모 사진', 48, 740);
+  return new Promise((resolve) => c.toBlob(resolve, 'image/png'));
 }
