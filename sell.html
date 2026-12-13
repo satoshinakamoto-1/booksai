@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>책 팔기 · 책사이</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<script type="module" src="js/pages/sell.js"></script>
+</head>
+<body>
+<main class="page has-cta" id="page">
+  <h1>책 팔기</h1>
+  <p class="sub" id="intro">등록하고 학생회관 1층에 맡기면 판매가 시작돼요</p>
+
+  <form id="sell-form" novalidate hidden>
+    <div class="field">
+      <label class="label" for="isbn">ISBN</label>
+      <div class="input-group">
+        <input class="input" id="isbn" inputmode="numeric" autocomplete="off" maxlength="17" placeholder="9788900000011">
+        <button type="button" class="btn btn-sm btn-soft" id="find-btn">찾기</button>
+      </div>
+      <p class="help" id="isbn-help">책 뒤표지 바코드 아래 13자리 숫자예요</p>
+    </div>
+
+    <div id="book-found"></div>
+
+    <div id="rest" hidden>
+      <fieldset class="field" style="border:none">
+        <legend class="label">책 상태</legend>
+        <div class="seg">
+          <label><input type="radio" name="condition" value="clean"><span>필기 없음</span></label>
+          <label><input type="radio" name="condition" value="some_notes"><span>필기 조금</span></label>
+          <label><input type="radio" name="condition" value="many_notes"><span>필기 많음</span></label>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label class="label" for="price">가격</label>
+        <div class="input-suffix">
+          <input class="input" id="price" inputmode="numeric" autocomplete="off" placeholder="0">
+          <span>원</span>
+        </div>
+        <p class="help" id="price-help"></p>
+        <p class="help warn" id="price-warn" hidden></p>
+      </div>
+
+      <div class="field">
+        <span class="label">책 사진 1장</span>
+        <label class="photo-drop" id="photo-drop">
+          <input type="file" accept="image/*" class="sr-only" id="photo">
+          <i class="ti ti-photo-plus" aria-hidden="true"></i>
+          <div><div class="t1">사진 고르기</div><div class="t2">100KB 이하로 자동으로 줄여요</div></div>
+        </label>
+        <div class="photo-preview" id="photo-preview" hidden></div>
+      </div>
+
+      <div class="field">
+        <label class="check">
+          <input type="checkbox" id="donate">
+          <div><div class="t1">안 팔리면 기증할게요</div><div class="t2">장터가 끝날 때까지 안 팔리면 무료 대여 책이 돼요</div></div>
+        </label>
+      </div>
+
+      <div class="field">
+        <label class="label" for="tip">다음 학생에게 팁 <span class="opt">(선택)</span></label>
+        <textarea class="input" id="tip" maxlength="100" placeholder="예: 3장 연습문제를 꼭 풀어 보세요"></textarea>
+        <p class="help between flex"><span>시험 문제나 족보는 남길 수 없어요</span><span id="tip-count">0/100</span></p>
+      </div>
+    </div>
+  </form>
+
+  <div id="gate"></div>
+</main>
+<div class="cta" id="cta" hidden><div><button type="button" class="btn" id="submit-btn" disabled>판매 등록하기</button></div></div>
+<nav class="tabbar" id="tabbar"></nav>
+</body>
+</html>

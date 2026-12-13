@@ -1,0 +1,40 @@
+/* 책사이 디자인 토큰 — design-preview.html 기준 */
+:root {
+  /* 면과 선 */
+  --bg: #FFFFFF;
+  --bg-sub: #F2F4F6;
+  --line: #E5E8EB;
+  --line-strong: #D1D6DB;
+
+  /* 글자 */
+  --text: #191F28;
+  --text-2: #4E5968;
+  --text-3: #8B95A1;
+
+  /* 강조 */
+  --blue: #3B6FF0;
+  --blue-dark: #2F5BD0;
+  --blue-soft: #EAF0FE;
+  --blue-tint: #FAFBFF;
+
+  /* 무료·완료 */
+  --green: #12A26B;
+  --green-soft: #E6F6EF;
+
+  /* 기한·주의 */
+  --orange: #E8710A;
+  --orange-soft: #FDF1E6;
+
+  /* 모서리 */
+  --r-lg: 20px; /* 카드 */
+  --r-md: 14px; /* 입력·버튼 */
+  --r-sm: 8px;  /* 칩 */
+
+  /* 글꼴 */
+  --font: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+
+  /* 배치 */
+  --page-max: 430px;
+  --tab-h: 68px;
+  --side-w: 232px;
+}

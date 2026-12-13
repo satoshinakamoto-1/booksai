@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>검색 · 책사이</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<script type="module" src="js/pages/search.js"></script>
+</head>
+<body>
+<main class="page">
+  <h1>교재 검색</h1>
+  <form class="search" id="search-form" role="search">
+    <i class="ti ti-search" aria-hidden="true"></i>
+    <label class="sr-only" for="q">교재 검색</label>
+    <input id="q" name="q" type="search" placeholder="과목명, 교재명, 교수명 검색" autocomplete="off">
+    <button type="button" class="icon-btn" id="clear" aria-label="검색어 지우기" hidden><i class="ti ti-circle-x"></i></button>
+  </form>
+  <div class="section-head"><h2 id="result-title">모든 교재</h2></div>
+  <div id="results" aria-live="polite"></div>
+</main>
+<nav class="tabbar" id="tabbar"></nav>
+</body>
+</html>
