@@ -12,70 +12,36 @@
 <script type="module" src="js/demo.js"></script>
 </head>
 <body>
-<main class="page has-cta" id="page">
-  <h1>책 팔기</h1>
-  <p class="sub" id="intro">등록하고 학생회관 1층에 맡기면 판매가 시작돼요</p>
+<main class="page has-cta">
+  <h1>책은 학생회관에<br>맡기면 바로 팔려요</h1>
+  <p class="sub">웹에 미리 올릴 필요 없어요. 책을 가져오면 운영자가 등록해 드려요</p>
 
-  <form id="sell-form" novalidate hidden>
-    <div class="field">
-      <label class="label" for="isbn">ISBN</label>
-      <div class="input-group">
-        <input class="input" id="isbn" inputmode="numeric" autocomplete="off" maxlength="17" placeholder="9788900000011">
-        <button type="button" class="btn btn-sm btn-soft" id="find-btn">찾기</button>
-      </div>
-      <p class="help" id="isbn-help">책 뒤표지 바코드 아래 13자리 숫자예요</p>
+  <div class="banner" id="when"><b>&nbsp;</b><span>&nbsp;</span></div>
+
+  <h2>이렇게 진행돼요</h2>
+  <ol class="howto">
+    <li><span>1</span><div><div class="t1">책과 학번을 들고 학생회관 1층으로</div><div class="t2">운영자에게 이름이나 학번을 말해 주세요</div></div></li>
+    <li><span>2</span><div><div class="t1">상태와 가격을 같이 정해요</div><div class="t2">안 팔리면 기증할지도 이때 골라요</div></div></li>
+    <li><span>3</span><div><div class="t1">책 코드를 붙이면 바로 판매 중</div><div class="t2">내 거래 &gt; 팔 책에서 확인할 수 있어요</div></div></li>
+    <li><span>4</span><div><div class="t1">구매자가 내게 직접 송금해요</div><div class="t2">통장을 확인하고 내 거래에서 입금 확인을 눌러 주세요</div></div></li>
+  </ol>
+
+  <h2>가격 미리 보기</h2>
+  <p class="t2 m0">ISBN을 넣으면 상태별 권장 가격을 알려 드려요</p>
+  <div class="field" style="margin-top:12px">
+    <label class="sr-only" for="isbn">ISBN</label>
+    <div class="input-group">
+      <input class="input" id="isbn" inputmode="numeric" autocomplete="off" maxlength="17" placeholder="책 뒤표지 바코드 아래 13자리">
+      <button type="button" class="btn btn-sm btn-soft" id="find-btn">보기</button>
     </div>
+    <div id="demo-isbns"></div>
+    <p class="help" id="isbn-help"></p>
+  </div>
+  <div id="price-result"></div>
 
-    <div id="book-found"></div>
-
-    <div id="rest" hidden>
-      <fieldset class="field" style="border:none">
-        <legend class="label">책 상태</legend>
-        <div class="seg">
-          <label><input type="radio" name="condition" value="clean"><span>필기 없음</span></label>
-          <label><input type="radio" name="condition" value="some_notes"><span>필기 조금</span></label>
-          <label><input type="radio" name="condition" value="many_notes"><span>필기 많음</span></label>
-        </div>
-      </fieldset>
-
-      <div class="field">
-        <label class="label" for="price">가격</label>
-        <div class="input-suffix">
-          <input class="input" id="price" inputmode="numeric" autocomplete="off" placeholder="0">
-          <span>원</span>
-        </div>
-        <p class="help" id="price-help"></p>
-        <p class="help warn" id="price-warn" hidden></p>
-      </div>
-
-      <div class="field">
-        <span class="label">책 사진 1장</span>
-        <label class="photo-drop" id="photo-drop">
-          <input type="file" accept="image/*" class="sr-only" id="photo">
-          <i class="ti ti-photo-plus" aria-hidden="true"></i>
-          <div><div class="t1">사진 고르기</div><div class="t2">100KB 이하로 자동으로 줄여요</div></div>
-        </label>
-        <div class="photo-preview" id="photo-preview" hidden></div>
-      </div>
-
-      <div class="field">
-        <label class="check">
-          <input type="checkbox" id="donate">
-          <div><div class="t1">안 팔리면 기증할게요</div><div class="t2">장터가 끝날 때까지 안 팔리면 무료 대여 책이 돼요</div></div>
-        </label>
-      </div>
-
-      <div class="field">
-        <label class="label" for="tip">다음 학생에게 팁 <span class="opt">(선택)</span></label>
-        <textarea class="input" id="tip" maxlength="100" placeholder="예: 3장 연습문제를 꼭 풀어 보세요"></textarea>
-        <p class="help between flex"><span>시험 문제나 족보는 남길 수 없어요</span><span id="tip-count">0/100</span></p>
-      </div>
-    </div>
-  </form>
-
-  <div id="gate"></div>
+  <p class="t2 mt24">안 팔린 책은 금요일 오후에 찾아가요. '안 팔리면 기증'을 고르면 무료 대여 책이 돼요.</p>
 </main>
-<div class="cta" id="cta" hidden><div><button type="button" class="btn" id="submit-btn" disabled>판매 등록하기</button></div></div>
+<div class="cta" id="cta"><div><a class="btn" href="my.html?tab=sell">내가 맡긴 책 보기</a></div></div>
 <nav class="tabbar" id="tabbar"></nav>
 </body>
 </html>

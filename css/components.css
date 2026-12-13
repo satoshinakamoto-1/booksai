@@ -114,6 +114,7 @@ a.row:active { background: var(--bg-sub); }
   border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px; margin-bottom: 10px;
 }
 button.card:disabled { cursor: default; }
+.card.flex { display: flex; }
 .card.sel { border: 2px solid var(--blue); background: var(--blue-tint); padding: 15px; }
 .card.dim { opacity: .55; }
 .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -326,7 +327,9 @@ textarea.input { height: auto; min-height: 88px; padding: 14px 16px; resize: ver
 }
 
 /* ---------- 운영자 ---------- */
-.admin-main { max-width: var(--page-max); margin: 0 auto; padding: 20px 20px calc(var(--tab-h) + 32px); }
+.admin-main { max-width: var(--page-max); margin: 0 auto; padding: 20px 20px 120px; }
+.admin-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.admin-head .btn-text { flex-shrink: 0; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
 .grid > div { background: var(--bg-sub); border-radius: var(--r-md); padding: 12px 14px; }
 .grid b { display: block; font-size: 20px; font-weight: 700; }
@@ -338,22 +341,9 @@ textarea.input { height: auto; min-height: 88px; padding: 14px 16px; resize: ver
 .code-big { font-size: 56px; font-weight: 800; text-align: center; letter-spacing: -1px; margin: 16px 0 4px; }
 
 @media (min-width: 1024px) {
-  .admin-nav {
-    top: 0; right: auto; width: var(--side-w); height: auto;
-    border-top: none; border-right: 1px solid var(--line); padding-bottom: 0;
-  }
-  .admin-nav .tabbar-inner {
-    flex-direction: column; justify-content: flex-start; align-items: stretch;
-    max-width: none; height: 100%; padding: 28px 16px; gap: 4px;
-  }
-  .admin-nav a { flex: none; flex-direction: row; gap: 10px; font-size: 15px; padding: 12px 14px; border-radius: var(--r-md); }
-  .admin-nav a i { font-size: 20px; }
-  .admin-nav a.on { background: var(--bg-sub); }
-  .admin-nav .brand { display: block; font-size: 19px; font-weight: 800; padding: 0 14px 20px; letter-spacing: -0.3px; }
-  .admin-nav .brand span { display: block; font-size: 12px; font-weight: 600; color: var(--text-3); letter-spacing: 0; }
-  .admin-nav .side-only { display: flex; margin-top: auto; color: var(--text-3); }
-  .admin-main { margin-left: var(--side-w); max-width: 1240px; padding: 40px 48px; }
+  .admin-main { max-width: 1240px; padding: 32px 48px 48px; }
   .admin-main h1 { font-size: 28px; }
+  #intake-btn { width: auto; display: inline-flex; padding: 0 24px; }
   .grid.grid-7 { grid-template-columns: repeat(7, 1fr); }
   .grid.grid-7 b { font-size: 24px; }
   .admin-cols { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 40px; align-items: start; }
@@ -383,9 +373,6 @@ textarea.input { height: auto; min-height: 88px; padding: 14px 16px; resize: ver
 @media (max-width: 400px) {
   .demo-today { display: none; }
   .demo-roles { margin-right: auto; }
-}
-@media (min-width: 1024px) {
-  .has-demo .admin-nav { top: 44px; }
 }
 
 .demo-time-item:disabled { opacity: .5; }
@@ -435,3 +422,12 @@ textarea.input { height: auto; min-height: 88px; padding: 14px 16px; resize: ver
 .demo-done i { vertical-align: -2px; margin-right: 4px; }
 .demo-note { font-size: 12px; color: var(--text-3); line-height: 1.5; margin-top: 10px; padding: 0 4px; }
 .has-demo .toast-wrap { top: 56px; }
+
+/* 책 팔기 안내 단계 */
+.howto { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.howto li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; }
+.howto li > span {
+  flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--blue-soft); color: var(--blue); font-size: 13px; font-weight: 800;
+}

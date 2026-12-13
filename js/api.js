@@ -6,11 +6,11 @@
 import { createSeed, MOCK_TODAY, DEMO_ROLES, DEMO_SALE_ISBNS, DEMO_RENTAL_CODE, DEMO_TIMETABLE } from './mock-data.js';
 import {
   SCHOOL_EMAIL_DOMAIN, LOCATION_NAME, HOLD_HOURS, MAX_HOLDS, MAX_RENTALS,
-  RENTAL_REQUEST_HOURS, TRANSFER_ATTENTION_HOURS, TIP_MAX,
+  RENTAL_REQUEST_HOURS, TRANSFER_ATTENTION_HOURS, TIP_MAX, DEPOSIT_AMOUNT,
 } from './config.js';
 
-const STORE_KEY = 'booksai-mock-v2';
-const SEED_VERSION = 2;
+const STORE_KEY = 'booksai-mock-v3';
+const SEED_VERSION = 3;
 export const DATA_CHANGE_EVENT = 'booksai:datachange';
 const MARKET_KEY = 'booksai-market';
 const HOUR = 60 * 60 * 1000;
@@ -415,42 +415,27 @@ export async function getMyPurchases() {
 
 // ---------- 판매 ----------
 
-export async function getTextbookForSale(isbn) {
+// 판매 책은 학생이 미리 등록하지 않는다. 운영자가 학생회관에서 받으며 등록한다(intakeCopy).
+
+// ISBN으로 교재를 찾는다. 학생의 가격 미리 보기와 운영자 입고 등록이 같이 쓴다.
+export async function getTextbookByIsbn(isbn) {
   const clean = String(isbn || '').replace(/[^0-9Xx]/g, '');
   if (!/^(\d{13}|\d{9}[\dXx])$/.test(clean)) throw userError('ISBN 13자리를 확인해 주세요');
   const tb = findTextbook(clean);
   if (!tb) throw userError('아직 등록되지 않은 교재예요. 운영자에게 알려 주세요');
-  return respond({ textbook: tb, courses: coursesOf(tb.isbn), pastAveragePrice: db.past_prices[tb.isbn] || null }, 250);
-}
-
-export async function registerCopy({ isbn, condition, price, photoDataUrl, donateIfUnsold, tip }) {
-  const user = requireUser();
-  const tb = findTextbook(isbn);
-  if (!tb) throw userError('교재를 다시 찾아 주세요');
-  if (!['clean', 'some_notes', 'many_notes'].includes(condition)) throw userError('책 상태를 골라 주세요');
-  const won = Number(price);
-  if (!Number.isInteger(won) || won < 100) throw userError('가격을 확인해 주세요');
-  if (won > tb.list_price) throw userError('정가보다 비싸게 팔 수 없어요');
-  if (!photoDataUrl) throw userError('책 사진을 1장 올려 주세요');
-  if (tip && tip.length > TIP_MAX) throw userError(`팁은 ${TIP_MAX}자까지 쓸 수 있어요`);
-  const c = {
-    id: `k${Date.now().toString(36)}`,
-    code: null, prev_code: null, relabel_done: true,
-    isbn, kind: 'sale', seller_id: user.id, donor_student_no: null, location_id: 'l1',
-    condition, price: won, photo_url: photoDataUrl, donate_if_unsold: Boolean(donateIfUnsold),
-    status: 'registered', created_at: nowIso(), checked_in_at: null,
-  };
-  db.copies.push(c);
-  if (tip?.trim()) db.tips.push({ id: `t${Date.now().toString(36)}`, isbn, copy_id: c.id, user_id: user.id, body: tip.trim(), created_at: nowIso() });
-  saveDb();
-  return respond(c, 300);
+  return respond({
+    textbook: tb,
+    courses: coursesOf(tb.isbn),
+    pastAveragePrice: db.past_prices[tb.isbn] || null,
+    suggestedPrefix: suggestedPrefix(tb.isbn),
+  }, 250);
 }
 
 export async function withdrawCopy(copyId) {
   const user = requireUser();
   const c = byId(db.copies, copyId);
   if (!c || c.seller_id !== user.id) throw userError('책을 찾지 못했어요');
-  if (!['registered', 'on_shelf'].includes(c.status)) throw userError('거래 중인 책은 취소할 수 없어요');
+  if (c.status !== 'on_shelf') throw userError('거래 중인 책은 취소할 수 없어요');
   c.status = 'withdrawn';
   saveDb();
   return respond(c);
@@ -565,8 +550,8 @@ export async function getDashboardCounts() {
   const today = todayIso();
   const soon = (iso) => (toDate(iso) - toDate(today)) / (24 * HOUR) <= 7;
   return respond({
-    registered: db.copies.filter((c) => c.status === 'registered').length,
     onShelf: db.copies.filter((c) => c.status === 'on_shelf' && c.kind === 'sale').length,
+    rentable: db.copies.filter((c) => c.status === 'on_shelf' && c.kind === 'donated').length,
     purchasing: db.purchases.filter((p) => ['holding', 'transfer_reported'].includes(p.status)).length,
     readyToPickUp: db.purchases.filter((p) => p.status === 'paid').length + db.rentals.filter((r) => r.status === 'ready').length,
     pickedUp: db.purchases.filter((p) => p.status === 'picked_up').length,
@@ -596,7 +581,6 @@ function buildAdminItems() {
       courses: coursesOf(c.isbn).map((x) => ({ name: x.name, is_liberal: x.is_liberal })),
       purchase: null, rental: null, action: null,
     };
-    if (c.status === 'registered') item.action = 'checkIn';
     if (p && c.status !== 'sold' && c.status !== 'on_shelf') {
       item.purchase = { id: p.id, status: p.status, buyer: staffPerson(findProfile(p.buyer_id)), transfer_reported_at: p.transfer_reported_at };
       if (p.status === 'paid') item.action = 'completePickup';
@@ -626,7 +610,7 @@ export async function searchAdminItems(query) {
   } else {
     items = items.filter((it) => it.action);
   }
-  const order = { checkIn: 1, completePickup: 0, confirmDeposit: 2, completeRentalPickup: 0, confirmReturn: 3, refundDeposit: 2 };
+  const order = { completePickup: 0, confirmDeposit: 2, completeRentalPickup: 0, confirmReturn: 3, refundDeposit: 2 };
   items.sort((a, b) => (order[a.action] ?? 9) - (order[b.action] ?? 9));
   return respond(items, 150);
 }
@@ -674,16 +658,70 @@ function nextCode(prefix) {
   return `${prefix}-${String(next).padStart(3, '0')}`;
 }
 
-export async function checkInCopy(copyId, prefix) {
-  const c = byId(db.copies, copyId);
-  if (!c || c.status !== 'registered') throw userError('입고 대기 중인 책이 아니에요');
-  if (!['M', 'G'].includes(prefix)) throw userError('코드 앞글자를 골라 주세요');
-  c.code = nextCode(prefix);
-  c.status = 'on_shelf';
-  c.checked_in_at = nowIso();
-  logStaff('check_in', c.id);
+// 책을 맡기러 온 학생 찾기: 학번, 이름, 전화번호 뒷자리
+export async function findStudents(query) {
+  const q = String(query || '').trim().replace(/\s+/g, '');
+  if (q.length < 2) return respond([], 0);
+  const list = db.profiles
+    .filter((p) => p.role === 'student')
+    .filter((p) => p.student_no.includes(q) || p.name.includes(q) || p.phone.replace(/\D/g, '').slice(-4).includes(q))
+    .slice(0, 8)
+    .map((p) => ({ id: p.id, name: p.name, student_no: p.student_no, dept: p.dept, last4: p.phone.replace(/\D/g, '').slice(-4) }));
+  return respond(list, 100);
+}
+
+// 학생회관에서 실물을 받으며 등록한다. 코드가 나오면 바로 판매 중(기증은 대여 가능).
+export async function intakeCopy({ kind, sellerId, donorStudentNo, isbn, condition, price, donateIfUnsold, prefix, photoDataUrl }) {
+  const tb = findTextbook(isbn);
+  if (!tb) throw userError('교재를 다시 찾아 주세요');
+  if (!['clean', 'some_notes', 'many_notes'].includes(condition)) throw userError('책 상태를 골라 주세요');
+  let won = null;
+  let codePrefix = 'D';
+  if (kind === 'sale') {
+    const seller = findProfile(sellerId);
+    if (!seller || seller.role !== 'student') throw userError('판매 학생을 골라 주세요');
+    won = Number(price);
+    if (!Number.isInteger(won) || won < 100) throw userError('가격을 확인해 주세요');
+    if (won > tb.list_price) throw userError('정가보다 비싸게 팔 수 없어요');
+    if (!['M', 'G'].includes(prefix)) throw userError('코드 앞글자를 골라 주세요');
+    codePrefix = prefix;
+  } else if (kind === 'donated') {
+    if (donorStudentNo && !/^\d{10}$/.test(donorStudentNo)) throw userError('기증자 학번 10자리를 확인해 주세요');
+  } else {
+    throw userError('판매인지 기증인지 골라 주세요');
+  }
+  const c = {
+    id: `k${Date.now().toString(36)}`,
+    code: nextCode(codePrefix), prev_code: null, relabel_done: true,
+    isbn, kind, seller_id: kind === 'sale' ? sellerId : null,
+    donor_student_no: kind === 'donated' ? donorStudentNo || null : null,
+    location_id: 'l1', condition, price: won, photo_url: photoDataUrl || '',
+    donate_if_unsold: kind === 'sale' && Boolean(donateIfUnsold),
+    status: 'on_shelf', created_at: nowIso(), checked_in_at: nowIso(),
+  };
+  db.copies.push(c);
+  logStaff(kind === 'sale' ? 'intake_sale' : 'intake_donation', c.id);
   saveDb();
-  return respond({ code: c.code });
+  return respond({ code: c.code, title: `${tb.title} ${tb.edition}` }, 200);
+}
+
+// 대시보드 리포트 요약 (자세한 리포트·CSV는 7단계)
+export async function getReportSummary() {
+  sweepExpired();
+  const intake = db.copies.filter((c) => c.checked_in_at); // 가짜 데이터는 한 학기분만 있다
+  const sold = db.purchases.filter((p) => p.status === 'picked_up');
+  const rented = db.rentals.filter((r) => ['active', 'returned', 'lost'].includes(r.status));
+  const listPrice = (copyId) => findTextbook(byId(db.copies, copyId).isbn).list_price;
+  const saved = sold.reduce((sum, p) => sum + listPrice(p.copy_id) - (byId(db.copies, p.copy_id).price || 0), 0)
+    + rented.reduce((sum, r) => sum + listPrice(r.copy_id), 0);
+  return respond({
+    intake: intake.length,
+    sold: sold.length,
+    rented: rented.length,
+    donated: db.copies.filter((c) => c.kind === 'donated').length,
+    saved,
+    depositHeld: db.rentals.filter((r) => r.deposit_status === 'paid').length * DEPOSIT_AMOUNT,
+  });
 }
 
 export async function completePickup(purchaseId) {
@@ -811,9 +849,10 @@ export async function getDemoState() {
   }
 
   const pStatus = purchase?.status || null;
+  const savedCourses = db.my_courses.some((m) => m.user_id === buyerId);
   const steps = [
-    sellerCopies.length >= 2 && sellerCopies.some((c) => c.donate_if_unsold),
-    checkedIn.length >= 2,
+    checkedIn.length >= 2 && sellerCopies.some((c) => c.donate_if_unsold),
+    savedCourses || Boolean(purchase),
     ['transfer_reported', 'paid', 'picked_up'].includes(pStatus),
     ['paid', 'picked_up'].includes(pStatus),
     pStatus === 'picked_up',

@@ -2,10 +2,10 @@
 // 이름, 학번, 전화번호는 모두 지어낸 값이다.
 //
 // "시연 초기화"를 누르면 이 상태로 돌아간다. 발표 시나리오가 처음부터 되도록
-// - 판매자(김서연)는 아직 등록한 책이 없다 → 직접 2권 등록하면 입고 때 M-001, M-002가 나온다.
+// - 김서연 학생은 아직 맡긴 책이 없다 → 운영자가 '책 받기'로 2권을 등록하면 M-001, M-002가 나온다.
 // - 전공(M) 코드 책은 하나도 없다. 다른 학생 책은 교양(G)과 기증(D)만 있다.
 // - 기증 책 D-001(심리학개론)이 대여 시연용이다.
-// - 구매자(정하늘)는 저장한 과목이 없다 → 시간표로 찾기를 보여 줄 수 있다.
+// - 정하늘 학생은 저장한 과목이 없다 → 시간표로 찾기를 보여 줄 수 있다.
 
 import { SCHOOL_EMAIL_DOMAIN } from './config.js';
 
@@ -38,8 +38,8 @@ export function createSeed(now = Date.now()) {
   const mail = (id) => `${id}@${SCHOOL_EMAIL_DOMAIN}`;
 
   return {
-    version: 2,
-    sessionUserId: DEMO_ROLES.seller,
+    version: 3,
+    sessionUserId: DEMO_ROLES.admin,
     pendingEmail: null,
     demo: { today: null, closedMarkets: [] },
 

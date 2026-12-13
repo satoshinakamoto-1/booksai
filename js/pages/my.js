@@ -156,7 +156,6 @@ function buyCard(p) {
 function sellGroup(item) {
   const { copy, purchase } = item;
   if (copy.kind === 'donated') return 'donated';
-  if (copy.status === 'registered') return 'registered';
   if (item.needsPickupBack) return 'pickupBack';
   if (copy.status === 'on_shelf') return 'onShelf';
   if (copy.status === 'on_hold' && purchase) {
@@ -169,7 +168,6 @@ function sellGroup(item) {
 
 const SELL_GROUPS = [
   ['inProgress', '입금 확인 대기'],
-  ['registered', '입고 대기'],
   ['onShelf', '판매 중'],
   ['waitingPickup', '구매자 수령 대기'],
   ['pickupBack', '찾아갈 책'],
@@ -180,14 +178,13 @@ const SELL_GROUPS = [
 
 function renderSell(list) {
   if (!list.length) {
-    panel.innerHTML = emptyHtml('ti-tag', '아직 판매 등록한 책이 없어요', '<a class="btn btn-soft" href="sell.html">책 팔기</a>');
+    panel.innerHTML = emptyHtml('ti-tag', '아직 맡긴 책이 없어요<br>책을 학생회관에 가져오면 운영자가 등록해 드려요', '<a class="btn btn-soft" href="sell.html">맡기는 방법 보기</a>');
     return;
   }
   const groups = {};
   list.forEach((it) => { (groups[sellGroup(it)] ||= []).push(it); });
   panel.innerHTML = SELL_GROUPS.filter(([k]) => groups[k]).map(([k, label]) => `
     <h2>${label} <span class="muted">${groups[k].length}</span></h2>
-    ${k === 'registered' ? '<p class="t2 m0">월~목 중 학생회관 1층에 맡겨 주세요. 맡기면 판매 중으로 바뀌어요</p>' : ''}
     ${k === 'pickupBack' ? '<div class="meta orange">금요일 오후에 학생회관에서 찾아가 주세요. 다음 주 금요일까지 안 찾아가면 기증으로 바뀌어요</div>' : ''}
     ${groups[k].map((it) => sellRow(it, k)).join('')}
   `).join('');
@@ -209,7 +206,6 @@ function sellRow(item, group) {
     </div>`;
   }
   const chips = {
-    registered: chip('입고 대기', 'orange'),
     onShelf: chip('판매 중', 'blue'),
     waitingPickup: chip('입금 확인됨', 'green'),
     pickupBack: chip('찾아갈 책', 'orange'),
@@ -217,7 +213,7 @@ function sellRow(item, group) {
     donated: chip('기증 전환', 'green'),
     other: chip('정리됨', 'gray'),
   };
-  const canWithdraw = group === 'registered' || group === 'onShelf';
+  const canWithdraw = group === 'onShelf';
   return `<div class="row">
     <div><div class="t1 ellipsis">${esc(codeTitle(copy, textbook))}</div><div class="t2">${esc(sub)}</div>
       ${canWithdraw ? `<button type="button" class="btn-text" data-withdraw="${esc(copy.id)}">판매 취소</button>` : ''}</div>
@@ -303,7 +299,7 @@ function bindActions() {
     showToast('입금을 확인했어요', 'success');
   })));
   panel.querySelectorAll('[data-withdraw]').forEach((b) => b.addEventListener('click', () => act(b, async () => {
-    const ok = await confirmSheet({ title: '판매를 취소할까요?', message: '학생회관에 맡긴 책이면 운영자에게 말하고 찾아가 주세요.', okText: '판매 취소', cancelText: '닫기' });
+    const ok = await confirmSheet({ title: '판매를 취소할까요?', message: '검색에서 바로 사라져요. 학생회관에 와서 책을 찾아가 주세요.', okText: '판매 취소', cancelText: '닫기' });
     if (!ok) return false;
     await withdrawCopy(b.dataset.withdraw);
     showToast('판매를 취소했어요');

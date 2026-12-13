@@ -11,11 +11,14 @@ import { esc, formatDate, openSheet, confirmSheet, flashToast, showToast, showEr
 const IN_ADMIN = location.pathname.includes('/admin/');
 const BASE = IN_ADMIN ? '../' : '';
 const GUIDE_KEY = 'booksai-demo-guide';
+// 학생 계정은 하나로 사고팔기를 다 한다. 시연에서는 서로 다른 학생 두 명과 운영자를 오간다.
 const ROLES = [
-  { key: 'buyer', label: '구매자' },
-  { key: 'seller', label: '판매자' },
+  { key: 'buyer', label: '정하늘' },
+  { key: 'seller', label: '김서연' },
   { key: 'admin', label: '운영자' },
 ];
+const nameOf = (key) => (key === 'admin' ? '운영자' : state?.roleNames?.[key] || ROLES.find((r) => r.key === key).label);
+const asWho = (key) => (key === 'admin' ? '운영자' : `${nameOf(key)} 학생`);
 const RENTAL_CHAIN = [
   ['request', '신청'], ['deposit', '보증금'], ['pickup', '수령'], ['return', '반납'], ['refund', '환불'], ['tip', '팁'],
 ];
@@ -69,9 +72,9 @@ function renderBar() {
   bar.innerHTML = `
     <div class="demo-bar-inner">
       <span class="demo-tag">데모</span>
-      <div class="demo-roles" role="group" aria-label="역할 전환">
+      <div class="demo-roles" role="group" aria-label="누구로 볼지 고르기">
         ${ROLES.map((r) => `<button type="button" data-role="${r.key}" class="${state.role === r.key ? 'on' : ''}"
-          aria-pressed="${state.role === r.key}" aria-label="${r.label} ${esc(state.roleNames[r.key])}">${r.label}</button>`).join('')}
+          aria-pressed="${state.role === r.key}" aria-label="${esc(asWho(r.key))}${r.key === 'admin' ? '로' : '으로'} 보기">${esc(nameOf(r.key))}</button>`).join('')}
       </div>
       <span class="demo-today">${formatDate(state.today)}</span>
       <button type="button" class="demo-btn" data-time aria-label="시간 빨리 감기"><i class="ti ti-player-track-next" aria-hidden="true"></i>시간</button>
@@ -83,10 +86,9 @@ function renderBar() {
 }
 
 async function changeRole(role, href = null) {
-  const label = ROLES.find((r) => r.key === role).label;
   try {
     await switchDemoRole(role);
-    flashToast(`${label}(${state.roleNames[role]})로 바꿨어요`);
+    flashToast(`${asWho(role)}${role === 'admin' ? '로' : '으로'} 바꿨어요`);
     if (href) location.href = BASE + href;
     else if (role === 'admin' && !IN_ADMIN) location.href = `${BASE}admin/index.html`;
     else if (role !== 'admin' && (IN_ADMIN || location.pathname.endsWith('/my.html'))) {
@@ -151,14 +153,14 @@ async function runTime(key) {
 async function resetDemo() {
   const ok = await confirmSheet({
     title: '시연을 처음부터 할까요?',
-    message: '이 브라우저에 저장된 가짜 데이터가 모두 처음 상태로 돌아가요. 판매자 화면에서 시작해요.',
+    message: '이 브라우저에 저장된 가짜 데이터가 모두 처음 상태로 돌아가요. 운영자 화면에서 시작해요.',
     okText: '시연 초기화',
   });
   if (!ok) return;
   await resetMockData();
   localStorage.removeItem(GUIDE_KEY);
   flashToast('시연 데이터를 처음으로 돌렸어요');
-  location.href = `${BASE}sell.html`;
+  location.href = `${BASE}admin/index.html`;
 }
 
 // ---------- 시연 안내 ----------
@@ -166,26 +168,27 @@ async function resetDemo() {
 function buildSteps(s) {
   const holding = s.purchaseStatus === 'holding';
   const stage = s.rentalStage === 'done' ? 'tip' : s.rentalStage;
+  const buyer = asWho('buyer');
   const step6 = {
-    request: { who: 'buyer', href: s.d001Isbn ? `book.html?isbn=${s.d001Isbn}` : 'search.html', text: '구매자가 교재 상세에서 D-001을 고르고 무료 대여 신청을 눌러요' },
+    request: { who: 'buyer', href: s.d001Isbn ? `book.html?isbn=${s.d001Isbn}` : 'search.html', text: `${buyer}이 심리학개론에서 D-001을 고르고 무료 대여 신청을 눌러요` },
     deposit: { who: 'admin', href: 'admin/index.html', text: '운영자가 D-001의 보증금 입금 확인을 눌러요' },
     pickup: { who: 'admin', href: 'admin/index.html', text: '운영자가 D-001 수령 완료를 눌러요' },
-    return: { who: 'admin', href: 'admin/index.html', text: "운영자가 반납 확인을 눌러요. 먼저 '시간 → 반납 D-1'로 구매자 화면의 기한을 보여 줘도 좋아요" },
+    return: { who: 'admin', href: 'admin/index.html', text: `운영자가 반납 확인을 눌러요. 먼저 '시간 → 반납 D-1'로 ${buyer}의 반납 기한 화면을 보여 줘도 좋아요` },
     refund: { who: 'admin', href: 'admin/index.html', text: '운영자가 보증금 환불 완료를 눌러요' },
-    tip: { who: 'buyer', href: 'my.html?tab=rent', text: '구매자가 내 거래 > 빌린 책에서 팁 남기기를 눌러요' },
+    tip: { who: 'buyer', href: 'my.html?tab=rent', text: `${buyer}이 내 거래 > 빌린 책에서 팁 남기기를 눌러요` },
   }[stage];
 
   return [
-    { who: 'seller', title: '교재 2권 판매 등록', href: 'sell.html',
-      text: "판매 등록 화면의 예시 ISBN과 데모 사진을 써요. 1권은 '안 팔리면 기증'을 켜 주세요" },
-    { who: 'admin', title: '입고 확인 → M-001, M-002 발급', href: 'admin/index.html',
-      text: '대시보드 처리할 일에서 입고 확인을 두 번 눌러요. 코드 앞글자는 M이 미리 골라져 있어요' },
+    { who: 'admin', title: `${asWho('seller')} 책 2권 받기 → M-001, M-002`, href: 'admin/index.html',
+      text: "'책 받기'에서 김서연(데모), 예시 ISBN, 데모 사진으로 등록해요. 두 번째 책은 '안 팔리면 기증'을 켜 주세요" },
+    { who: 'buyer', title: '시간표로 내 교재 찾기', href: 'index.html',
+      text: "홈의 '시간표 캡처로 내 교재 한 번에 찾기'에 아무 이미지나 올리고 저장해요. 방금 받은 책이 '판매 1'로 보여요" },
     { who: 'buyer', title: 'M-001 구매하기 → 송금했어요', href: holding ? 'my.html?tab=buy' : `book.html?isbn=${s.m001Isbn}`,
       text: holding
-        ? "내 거래에서 판매자 번호를 보여 주고 '송금했어요'를 눌러요"
-        : 'M-001을 고르고 구매하기를 눌러요. 홈의 시간표로 찾기를 먼저 보여 줘도 좋아요' },
-    { who: 'seller', title: "입금 확인 → 구매자 화면 '수령 가능'", href: 'my.html?tab=sell',
-      text: "팔 책에서 입금 확인을 누른 뒤, 구매자로 바꿔 '수령 가능'과 크게 보기를 보여 줘요" },
+        ? "내 거래에서 판매 학생 번호를 보여 주고 '송금했어요'를 눌러요"
+        : '맨큐의 경제학에서 M-001을 고르고 구매하기를 눌러요' },
+    { who: 'seller', title: `입금 확인 → ${nameOf('buyer')} 화면 '수령 가능'`, href: 'my.html?tab=sell',
+      text: `팔 책에서 입금 확인을 누른 뒤, ${asWho('buyer')}으로 바꿔 '수령 가능'과 크게 보기를 보여 줘요` },
     { who: 'admin', title: '수령 완료 → 대시보드 숫자 변화', href: 'admin/index.html',
       text: '수령 완료를 누르면 수령 가능 숫자가 줄고 수령 완료 숫자가 늘어요' },
     { who: step6.who, title: 'D-001 대여 → 반납 → 팁 남기기', href: step6.href, text: step6.text, chain: true },
@@ -199,7 +202,7 @@ function renderGuide() {
   const steps = buildSteps(state);
   const doneCount = state.steps.filter(Boolean).length;
   const allDone = state.current >= steps.length;
-  const roleLabel = (k) => ROLES.find((r) => r.key === k).label;
+  const roleLabel = (k) => nameOf(k);
 
   guide.classList.toggle('open', open);
   guide.innerHTML = `
@@ -225,7 +228,7 @@ function renderGuide() {
                 <div class="demo-step-text"><b>${roleLabel(st.who)}</b> · ${esc(st.text)}</div>
                 ${st.chain && state.rentalStage === 'request' && !state.inSaleWeek
                   ? '<div class="demo-step-warn">장터 주간이 아니면 대여 신청이 막혀요. 시연 초기화 뒤 다시 해 주세요</div>' : ''}
-                ${state.role === st.who && isHere(st.href) ? '' : `<button type="button" class="btn btn-sm demo-go" data-go="${i}">${state.role === st.who ? '이 화면으로 가기' : `${roleLabel(st.who)}로 바꿔서 가기`}</button>`}
+                ${state.role === st.who && isHere(st.href) ? '' : `<button type="button" class="btn btn-sm demo-go" data-go="${i}">${state.role === st.who ? '이 화면으로 가기' : `${asWho(st.who)}${st.who === 'admin' ? '로' : '으로'} 바꿔서 가기`}</button>`}
               ` : ''}
             </div>
           </li>`;
@@ -233,7 +236,7 @@ function renderGuide() {
       </ol>
       ${allDone ? '<p class="demo-done"><i class="ti ti-confetti" aria-hidden="true"></i>시연을 모두 마쳤어요</p>' : ''}
       <p class="demo-note">${state.marketClosed
-        ? '금요일 마감을 처리했어요. 운영자 확인 필요와 판매자의 팔 책에서 결과를 볼 수 있어요'
+        ? '금요일 마감을 처리했어요. 운영자 확인 필요와 김서연 학생의 팔 책에서 결과를 볼 수 있어요'
         : "끝난 뒤 '시간 → 금요일 마감 처리'로 안 팔린 M-002가 기증 책으로 바뀌는 것도 보여 줄 수 있어요"}</p>
     </div>` : ''}`;
 

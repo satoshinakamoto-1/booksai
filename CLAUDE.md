@@ -5,6 +5,7 @@
 - 판매 대금은 학생끼리 직접 송금한다. 웹은 결제를 처리하지 않는다.
 - 기증된 책은 보증금을 받고 선착순으로 한 학기 무료 대여한다. 종강 마지막 주에 반납받고 보증금을 돌려준다.
 - 학생회관에 실물이 들어온 책만 웹에 '판매 중'으로 보인다.
+- 판매 책은 학생이 웹에서 미리 등록하지 않는다. 운영자가 학생회관에서 실물을 받으며 등록하고 책 코드를 주면 바로 '판매 중'이 된다.
 자세한 기능은 `구현명세.md`를 따른다. 명세와 이 파일이 다르면 이 파일을 따른다.
 
 ## 기술 스택 (바꾸지 말 것)
@@ -19,13 +20,10 @@
 /index.html              홈
 /search.html             검색
 /book.html               교재 상세 (?isbn=)
-/sell.html               판매 등록
+/sell.html               책 팔기 안내 (맡기는 방법, 가격 미리 보기)
 /my.html                 내 거래 (구매·판매·대여)
 /login.html              로그인·첫 프로필
-/admin/index.html        운영자 대시보드
-/admin/intake.html       입고 확인·기증 등록
-/admin/courses.html      과목·교재 관리 (AI)
-/admin/report.html       리포트
+/admin/index.html        운영자 대시보드 (입고 등록·처리·리포트 요약을 한 화면에서)
 /css/tokens.css          디자인 토큰
 /css/components.css      공통 컴포넌트
 /js/config.js            Supabase URL, anon key (공개용 키만)

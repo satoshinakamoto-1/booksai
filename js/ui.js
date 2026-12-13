@@ -159,7 +159,7 @@ export function flashToast(message, type = 'success') {
   sessionStorage.setItem(FLASH_KEY, JSON.stringify({ message, type }));
 }
 
-function showPendingToast() {
+export function showPendingToast() {
   const raw = sessionStorage.getItem(FLASH_KEY);
   if (!raw) return;
   sessionStorage.removeItem(FLASH_KEY);
@@ -180,13 +180,6 @@ const STUDENT_TABS = [
   { key: 'my', href: 'my.html', icon: 'ti-receipt', label: '내 거래' },
 ];
 
-const ADMIN_TABS = [
-  { key: 'dashboard', href: 'index.html', icon: 'ti-layout-dashboard', label: '대시보드' },
-  { key: 'intake', href: 'intake.html', icon: 'ti-package-import', label: '입고·기증' },
-  { key: 'courses', href: 'courses.html', icon: 'ti-books', label: '과목' },
-  { key: 'report', href: 'report.html', icon: 'ti-chart-bar', label: '리포트' },
-];
-
 function tabLinks(tabs, active) {
   return tabs.map((t) => {
     const on = t.key === active;
@@ -199,20 +192,6 @@ export function renderTabBar(active) {
   if (nav) {
     nav.setAttribute('aria-label', '주요 메뉴');
     nav.innerHTML = `<div class="tabbar-inner">${tabLinks(STUDENT_TABS, active)}</div>`;
-  }
-  showPendingToast();
-}
-
-export function renderAdminNav(active) {
-  const nav = document.getElementById('tabbar');
-  if (nav) {
-    nav.classList.add('admin-nav');
-    nav.setAttribute('aria-label', '운영자 메뉴');
-    nav.innerHTML = `<div class="tabbar-inner">
-      <div class="brand">책사이<span>운영자</span></div>
-      ${tabLinks(ADMIN_TABS, active)}
-      <a href="../index.html" class="side-only"><i class="ti ti-arrow-back-up" aria-hidden="true"></i>학생 화면</a>
-    </div>`;
   }
   showPendingToast();
 }
