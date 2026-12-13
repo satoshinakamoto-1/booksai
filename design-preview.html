@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>책사이 디자인 시안</title>
+<style>
+:root{
+  --bg:#FFFFFF; --bg-sub:#F2F4F6; --line:#E5E8EB;
+  --text:#191F28; --text-2:#4E5968; --text-3:#8B95A1;
+  --blue:#3B6FF0; --blue-soft:#EAF0FE;
+  --green:#12A26B; --green-soft:#E6F6EF;
+  --orange:#E8710A; --orange-soft:#FDF1E6;
+  --r-lg:20px; --r-md:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans CJK KR","Noto Sans KR",sans-serif;background:#E9ECEF;color:var(--text);padding:40px;-webkit-font-smoothing:antialiased}
+.wrap{display:flex;gap:32px;justify-content:center;flex-wrap:wrap}
+.cap{text-align:center;font-size:14px;color:var(--text-2);margin-top:12px;font-weight:600}
+.phone{width:360px;height:740px;background:var(--bg);border-radius:36px;overflow:hidden;position:relative;box-shadow:0 0 0 1px #D1D6DB}
+.status{height:40px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:13px;font-weight:600}
+.screen{padding:8px 20px 100px;height:700px;overflow:hidden}
+h1{font-size:24px;font-weight:700;line-height:1.35;letter-spacing:-0.5px}
+h2{font-size:17px;font-weight:700;margin:24px 0 12px;letter-spacing:-0.3px}
+.sub{font-size:14px;color:var(--text-3);margin-top:6px}
+.search{margin-top:20px;background:var(--bg-sub);border-radius:var(--r-md);padding:14px 16px;font-size:15px;color:var(--text-3)}
+.banner{margin-top:16px;background:var(--blue-soft);border-radius:var(--r-lg);padding:18px}
+.banner b{display:block;color:var(--blue);font-size:13px;margin-bottom:4px}
+.banner span{font-size:16px;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:none}
+.t1{font-size:15px;font-weight:600}
+.t2{font-size:13px;color:var(--text-3);margin-top:3px}
+.chip{font-size:12px;font-weight:600;padding:5px 9px;border-radius:8px;white-space:nowrap}
+.c-blue{background:var(--blue-soft);color:var(--blue)}
+.c-green{background:var(--green-soft);color:var(--green)}
+.c-orange{background:var(--orange-soft);color:var(--orange)}
+.c-gray{background:var(--bg-sub);color:var(--text-3)}
+.card{border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;margin-bottom:10px}
+.card.sel{border:2px solid var(--blue);background:#FAFBFF}
+.price{font-size:20px;font-weight:700;margin-top:6px}
+.btn{position:absolute;left:20px;right:20px;bottom:84px;background:var(--blue);color:#fff;text-align:center;font-size:16px;font-weight:700;padding:16px;border-radius:var(--r-md)}
+.tab{position:absolute;left:0;right:0;bottom:0;height:68px;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;background:#fff}
+.tab div{font-size:11px;color:var(--text-3);text-align:center;font-weight:600}
+.tab div i{display:block;width:22px;height:22px;border-radius:7px;background:#D1D6DB;margin:0 auto 4px}
+.tab .on{color:var(--text)} .tab .on i{background:var(--text)}
+.cover{width:56px;height:76px;border-radius:8px;background:linear-gradient(#DCE4F7,#C7D3F2);flex-shrink:0}
+.flex{display:flex;gap:14px;align-items:center}
+.meta{background:var(--bg-sub);border-radius:var(--r-md);padding:14px 16px;font-size:13px;color:var(--text-2);line-height:1.7;margin:16px 0}
+.dday{font-size:28px;font-weight:800;color:var(--orange)}
+.big{background:var(--bg-sub);border-radius:var(--r-lg);padding:18px;margin-top:16px}
+.scan{margin-top:18px;height:220px;border-radius:var(--r-lg);background:#191F28;display:flex;align-items:center;justify-content:center}
+.scan div{width:150px;height:150px;border:3px solid #fff;border-radius:18px;opacity:.9}
+.stats{display:flex;gap:8px;margin-top:14px}
+.stats div{flex:1;background:var(--bg-sub);border-radius:var(--r-md);padding:12px;text-align:center}
+.stats b{display:block;font-size:20px}
+.stats span{font-size:12px;color:var(--text-3)}
+.steps{display:flex;gap:6px;margin:14px 0 4px}.steps span{flex:1;height:5px;border-radius:3px;background:#E5E8EB}.steps span.on{background:var(--blue)}
+.phonebox{background:var(--bg-sub);border-radius:var(--r-md);padding:14px 16px;margin-top:12px;font-size:14px;line-height:1.6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.grid div{background:var(--bg-sub);border-radius:var(--r-md);padding:12px}.grid b{display:block;font-size:20px}.grid span{font-size:12px;color:var(--text-3)}
+.back{font-size:22px;color:var(--text-2);margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="wrap"><div><div class="phone"><div class="status"><span>9:41</span><span>●●●</span></div><div class="screen"><h1>이번 학기 교재,<br>먼저 찾아보세요</h1>
+<div class="search">과목명, 교재명, 교수명 검색</div>
+<div class="banner"><b>장터 진행 중 · 금요일까지</b><span>학생회관 1층 · 판매 맡기기는 목요일까지</span></div>
+<h2>내 수강 과목 교재</h2>
+<div class="row"><div><div class="t1">경제학원론</div><div class="t2">맨큐의 경제학 8판</div></div><span class="chip c-blue">판매 3 · 대여 1</span></div>
+<div class="row"><div><div class="t1">데이터베이스</div><div class="t2">데이터베이스 시스템 7판</div></div><span class="chip c-blue">판매 2</span></div>
+<div class="row"><div><div class="t1">일반심리학</div><div class="t2">심리학개론 5판</div></div><span class="chip c-gray">재고 없음</span></div>
+<div class="card" style="margin-top:14px;text-align:center;color:var(--blue);font-weight:700;font-size:15px">시간표 캡처로 내 교재 한 번에 찾기</div></div><div class="tab"><div class="on"><i></i>홈</div><div><i></i>검색</div><div><i></i>팔기</div><div><i></i>내 거래</div></div></div><div class="cap">1. 홈</div></div><div><div class="phone"><div class="status"><span>9:41</span><span>●●●</span></div><div class="screen"><div class="back">←</div>
+<div class="flex"><div class="cover"></div><div><div class="t1" style="font-size:18px;font-weight:700">맨큐의 경제학 8판</div><div class="t2">정가 38,000원 · 경제학원론 외 1과목</div></div></div>
+<div class="meta">학생회관 1층에 3권 있어요 · 금요일까지 받아 가세요</div>
+<div class="card sel"><div class="flex" style="justify-content:space-between"><span class="chip c-blue">판매 · M-023</span><span class="t2" style="margin:0">필기 없음</span></div><div class="price">18,000원</div></div>
+<div class="card"><div class="flex" style="justify-content:space-between"><span class="chip c-blue">판매 · M-031</span><span class="t2" style="margin:0">필기 조금</span></div><div class="price">15,000원</div></div>
+<div class="card"><div class="flex" style="justify-content:space-between"><span class="chip c-green">무료 대여 · D-004</span><span class="t2" style="margin:0">보증금 5,000원</span></div><div class="t2">“3장 연습문제가 시험에 많이 나와요” · 이전 대여자</div></div></div><div class="btn">구매하기 · 2시간 동안 잡아 둬요</div><div class="tab"><div><i></i>홈</div><div class="on"><i></i>검색</div><div><i></i>팔기</div><div><i></i>내 거래</div></div></div><div class="cap">2. 교재 상세</div></div><div><div class="phone"><div class="status"><span>9:41</span><span>●●●</span></div><div class="screen"><h1>내 거래</h1>
+<div class="flex" style="gap:8px;margin-top:14px"><span class="chip c-blue" style="padding:8px 14px">살 책</span><span class="chip c-gray" style="padding:8px 14px">팔 책</span><span class="chip c-gray" style="padding:8px 14px">빌린 책</span></div>
+<div class="big">
+<div class="t2" style="margin:0">M-023 · 맨큐의 경제학 8판 · 18,000원</div>
+<div class="steps"><span class="on"></span><span class="on"></span><span></span></div>
+<div class="t2" style="margin:0">구매하기 → 송금 → <b style="color:var(--text)">판매자 입금 확인 대기</b></div>
+<div class="phonebox">판매자 김○○ · 010-1234-5678<br><span style="color:var(--text-3)">송금 후 판매자에게 문자로 알려 주세요</span></div>
+<div class="t2" style="color:var(--orange);font-weight:600">선점 1시간 32분 남음</div>
+</div>
+<div class="big" style="background:var(--green-soft)">
+<div class="t2" style="margin:0;color:var(--green)">D-004 · 무료 대여</div>
+<div style="font-size:22px;font-weight:800;color:var(--green);margin-top:4px">수령 가능</div>
+<div class="t2">학생회관에서 이 화면을 보여 주세요</div>
+</div></div><div class="tab"><div><i></i>홈</div><div><i></i>검색</div><div><i></i>팔기</div><div class="on"><i></i>내 거래</div></div></div><div class="cap">3. 내 거래</div></div><div><div class="phone"><div class="status"><span>9:41</span><span>●●●</span></div><div class="screen"><h1>운영자 대시보드</h1>
+<div class="sub">장터 주간 3일차 · 학생회관 1층</div>
+<div class="grid"><div><b>12</b><span>입고 대기</span></div><div><b>84</b><span>판매 중</span></div><div><b>9</b><span>구매 진행 중</span></div><div><b>6</b><span>수령 가능</span></div></div>
+<div class="search" style="margin-top:14px">이름, 전화번호 뒷자리, 책 코드</div>
+<h2>검색 결과 · 5678</h2>
+<div class="row"><div><div class="t1">M-023 맨큐의 경제학 8판</div><div class="t2">구매자 이○○ · 입금 확인됨</div></div><span class="chip c-green">수령 완료</span></div>
+<div class="row"><div><div class="t1">김○○ 판매 등록 2권</div><div class="t2">아직 맡기지 않음</div></div><span class="chip c-blue">입고 확인</span></div>
+<div class="row"><div><div class="t1">D-004 무료 대여</div><div class="t2">보증금 송금했다고 함</div></div><span class="chip c-orange">보증금 확인</span></div></div><div class="tab"><div class="on"><i></i>대시보드</div><div><i></i>입고·기증</div><div><i></i>과목</div><div><i></i>리포트</div></div></div><div class="cap">4. 운영자 대시보드</div></div></div>
+</body>
+</html>
